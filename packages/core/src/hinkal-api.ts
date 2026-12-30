@@ -54,6 +54,21 @@ export function signHinkalRequest(
   return sig.r.slice(2) + sig.s.slice(2);
 }
 
+export function sanitizeEthersTxData(txData: Record<string, unknown>): {
+  to: string;
+  data: string;
+  value?: bigint;
+} {
+  const out: { to: string; data: string; value?: bigint } = {
+    to: String(txData.to),
+    data: String(txData.data),
+  };
+  if (txData.value !== undefined && txData.value !== null && String(txData.value) !== "0") {
+    out.value = BigInt(String(txData.value));
+  }
+  return out;
+}
+
 export function buildHinkalSessionMessage(
   sessionId: string,
   clientPublicKey: string,
@@ -430,9 +445,17 @@ export class HinkalApiClient {
 
   async executeWithdraw(
     session: HinkalSession,
-    body: Record<string, unknown>
+    params: {
+      chainId: number;
+      tokenAddresses: string[];
+      amounts: string[];
+      recipientAddress: string;
+      feeToken?: string;
+      signature?: string;
+      [k: string]: unknown;
+    }
   ): Promise<{ txHash?: string; [k: string]: unknown }> {
-    const payload = { sessionId: session.sessionId, nonce: crypto.randomUUID(), ...body };
+    const payload = { sessionId: session.sessionId, nonce: crypto.randomUUID(), ...params };
     const sig = session.useEIP712
       ? undefined
       : signHinkalRequest(session.clientPrivateKey, "POST", "/withdraw", JSON.stringify(payload));
@@ -442,8 +465,22 @@ export class HinkalApiClient {
   async executePrivateSend(
     session: HinkalSession,
     body: Record<string, unknown>
-  ): Promise<{ orderId?: string; txData?: Record<string, unknown>; [k: string]: unknown }> {
-    const payload = { sessionId: session.sessionId, nonce: crypto.randomUUID(), ...body };
+  ): Promise<{
+    success?: boolean;
+    orderId?: string;
+    approvalAddress?: string;
+    amountIn?: string;
+    amountOut?: string;
+    fee?: string;
+    txData?: Record<string, unknown>;
+    [k: string]: unknown;
+  }> {
+    const payload = {
+      sessionId: session.sessionId,
+      nonce: crypto.randomUUID(),
+      timestamp: Date.now(),
+      ...body,
+    };
     const sig = session.useEIP712
       ? undefined
       : signHinkalRequest(

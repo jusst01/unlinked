@@ -29,17 +29,17 @@ export default function HomePage() {
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
-              href="/lab"
+              href="/pay"
               className="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2.5 text-[14px] font-medium text-surface transition-opacity hover:opacity-90"
             >
-              Open 503 Attack Lab
+              Launch Unlinked Pay
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/scanner"
+              href="/lab"
               className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-4 py-2.5 text-[14px] font-medium text-ink transition-colors hover:bg-subtle"
             >
-              Run live 50-token BSC scan
+              503 Attack Lab
             </Link>
             <Link
               href="/verify"

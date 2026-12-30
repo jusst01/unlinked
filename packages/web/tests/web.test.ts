@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GET as demoFeedGet } from "../src/app/api/x402/demo-feed/route";
 import { POST as tabPost } from "../src/app/api/tab/route";
 import { POST as honeytrapPost } from "../src/app/api/lab/honeytrap/route";
+import { POST as relayPost } from "../src/app/api/hinkal/relay/route";
 
 describe("@unlinked/web API routes", () => {
   it("returns HTTP 402 with dual-scheme offers on unpaid /api/x402/demo-feed", async () => {
@@ -57,5 +58,20 @@ describe("@unlinked/web API routes", () => {
     expect(data.vanilla.graphReport.isDoxxed).toBe(true);
     expect(data.protected.graphReport.isDoxxed).toBe(false);
     expect(data.protected.graphReport.mainWalletAppearances).toBe(0);
+  });
+
+  it("blocks disallowed paths on /api/hinkal/relay (SSRF guard)", async () => {
+    const res = await relayPost(
+      new Request("http://localhost/api/hinkal/relay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method: "GET",
+          path: "/evil-internal",
+          signature: "a".repeat(128),
+        }),
+      })
+    );
+    expect(res.status).toBe(400);
   });
 });

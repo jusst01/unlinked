@@ -6,6 +6,7 @@ import {
   NEUTRAL_RELAYER_MICRO_GAS_DRIP_WEI,
   buildTransferWithAuthorization,
   resolveEip3009Domain,
+  sanitizeEthersTxData,
   signTransferWithAuthorization,
   type HinkalApiClient,
   type HinkalSession,
@@ -29,6 +30,7 @@ export function assertRelayerIsolation(relayerAddress: string, buyerMainWallet: 
 }
 
 const ERC20_IFACE = new Interface([
+  "function allowance(address owner, address spender) view returns (uint256)",
   "function approve(address spender, uint256 value) external returns (bool)",
   "function transfer(address to, uint256 value) external returns (bool)",
   "function balanceOf(address owner) view returns (uint256)",
@@ -234,16 +236,21 @@ export async function executeEip3009ZeroDoxxReshield(params: {
   });
 
   let approveTxHash: string | undefined;
-  if (dep.approvalAddress) {
-    const token = new Contract(params.tokenAddress, ERC20_IFACE, params.relayerSigner);
-    const approveFn = token.getFunction("approve");
-    const appTx = await approveFn(dep.approvalAddress, params.amountAtomic);
+  const spender =
+    dep.approvalAddress ?? String(dep.txData.to ?? HINKAL_BSC_CONTRACTS.hinkalCore);
+  const token = new Contract(params.tokenAddress, ERC20_IFACE, params.relayerSigner);
+  const currentAllowance = (await token.getFunction("allowance")(
+    params.relayerSigner.address,
+    spender
+  )) as bigint;
+  if (currentAllowance < params.amountAtomic) {
+    const appTx = await token.getFunction("approve")(spender, params.amountAtomic);
     await appTx.wait();
     approveTxHash = appTx.hash;
   }
 
   // 3. Re-shield straight back into Hinkal Pool (0% link to MainWallet)
-  const reshieldTx = await params.relayerSigner.sendTransaction(dep.txData);
+  const reshieldTx = await params.relayerSigner.sendTransaction(sanitizeEthersTxData(dep.txData));
   await reshieldTx.wait();
 
   return {

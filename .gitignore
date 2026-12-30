@@ -12,5 +12,6 @@ coverage
 *.pem
 *-wallets.jsonl
 x402-temp-wallets.jsonl
+.unlinked-ephemeral-recovery.json
 mcp-identity.json
 tsconfig.tsbuildinfo

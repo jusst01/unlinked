@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const NAV_ITEMS = [
+  { href: "/pay", label: "Pay" },
   { href: "/", label: "Overview" },
-  { href: "/scanner", label: "50-Token Scanner" },
-  { href: "/lab", label: "503 Attack Lab" },
+  { href: "/lab", label: "503 Lab" },
   { href: "/verify", label: "Proof Ledger" },
   { href: "/docs", label: "Docs" },
 ];

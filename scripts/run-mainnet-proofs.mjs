@@ -7,8 +7,10 @@
  *   handshake (0 on-chain TXs, 0 funds spent), and reports READY_TO_EXECUTE or shortfall.
  * - Live execution requires BOTH --execute-mainnet AND --confirm-spend flags
  *   AND sufficient funded balances. Optional: --scenario=2|3|4|5|6
+ * - All ephemeral wallets are persisted to .unlinked-ephemeral-recovery.json
+ *   (mode 0600, gitignored) BEFORE any funds target them so sweep:back can always recover them.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Contract, Interface, Wallet, formatEther, formatUnits, parseUnits } from "ethers";
@@ -25,6 +27,7 @@ import {
   evaluateDeliveryGuard,
   openHinkalSessionWithWallet,
   planPaymentRoute,
+  sanitizeEthersTxData,
   signTransferWithAuthorization,
 } from "../packages/core/dist/index.js";
 import {
@@ -37,10 +40,12 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 const envPath = path.join(repoRoot, ".env.local");
+const recoveryPath = path.join(repoRoot, ".unlinked-ephemeral-recovery.json");
 const evidencePath = path.join(repoRoot, "evidence", "mainnet-proofs.json");
 const webDataPath = path.join(repoRoot, "packages", "web", "src", "data", "mainnet-proofs.json");
 
 const ERC20_IFACE = new Interface([
+  "function allowance(address owner, address spender) view returns (uint256)",
   "function approve(address spender, uint256 value) external returns (bool)",
   "function transfer(address to, uint256 value) external returns (bool)",
   "function balanceOf(address owner) view returns (uint256)",
@@ -71,6 +76,43 @@ function loadEnvLocal() {
       process.env[k] = v;
     }
   }
+}
+
+function saveEphemeralKey(label, wallet) {
+  let list = [];
+  if (existsSync(recoveryPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(recoveryPath, "utf8"));
+      if (Array.isArray(parsed)) list = parsed;
+    } catch {
+      list = [];
+    }
+  }
+  const exists = list.some(
+    (entry) => String(entry.address ?? "").toLowerCase() === wallet.address.toLowerCase()
+  );
+  if (!exists) {
+    list.push({
+      label,
+      address: wallet.address,
+      privateKey: wallet.privateKey,
+      createdAt: new Date().toISOString(),
+    });
+    writeFileSync(recoveryPath, JSON.stringify(list, null, 2) + "\n", {
+      encoding: "utf8",
+      mode: 0o600,
+    });
+  }
+  chmodSync(recoveryPath, 0o600);
+}
+
+async function ensureAllowance(tokenAddress, signer, spender, amountAtomic) {
+  const token = new Contract(tokenAddress, ERC20_IFACE, signer);
+  const current = await token.getFunction("allowance")(signer.address, spender);
+  if (current >= amountAtomic) return null;
+  const tx = await token.getFunction("approve")(spender, amountAtomic);
+  await tx.wait();
+  return tx.hash;
 }
 
 function readProofs() {
@@ -289,14 +331,14 @@ async function main() {
         tokenAddresses: [BSC_TOKENS.FDUSD],
         amounts: [depAmount.toString()],
       });
-      if (depRes.approvalAddress) {
-        const fdusdW = new Contract(BSC_TOKENS.FDUSD, ERC20_IFACE, buyer);
-        const appTx = await fdusdW.getFunction("approve")(depRes.approvalAddress, depAmount);
-        await appTx.wait();
-        txHashes.push({ label: "approve_fdusd", hash: appTx.hash });
-        console.log(`  approve FDUSD -> ${appTx.hash}`);
+      const spender =
+        depRes.approvalAddress ?? String(depRes.txData.to ?? HINKAL_BSC_CONTRACTS.hinkalCore);
+      const appHash = await ensureAllowance(BSC_TOKENS.FDUSD, buyer, spender, depAmount);
+      if (appHash) {
+        txHashes.push({ label: "approve_fdusd", hash: appHash });
+        console.log(`  approve FDUSD (${spender}) -> ${appHash}`);
       }
-      const depTx = await buyer.sendTransaction(depRes.txData);
+      const depTx = await buyer.sendTransaction(sanitizeEthersTxData(depRes.txData));
       await depTx.wait();
       txHashes.push({ label: "hinkal_deposit_120_fdusd", hash: depTx.hash });
       console.log(`  deposit 1.20 FDUSD (0 bps) -> ${depTx.hash}`);
@@ -304,7 +346,6 @@ async function main() {
       console.log("  waiting for Hinkal enclave to credit shielded FDUSD...");
       await waitForShieldedBalance(api, buyerSession, BSC_TOKENS.FDUSD, depAmount);
 
-      // Probe Li-Fi BSC swap quote gracefully without crashing if provider returns 500
       try {
         await api.getSwapData(buyerSession, {
           chainId: BSC_MAINNET_CHAIN_ID,
@@ -324,14 +365,14 @@ async function main() {
         tokenAddresses: [BSC_TOKENS.USDT],
         amounts: [depAmount.toString()],
       });
-      if (depRes.approvalAddress) {
-        const usdtW = new Contract(BSC_TOKENS.USDT, ERC20_IFACE, buyer);
-        const appTx = await usdtW.getFunction("approve")(depRes.approvalAddress, depAmount);
-        await appTx.wait();
-        txHashes.push({ label: "approve_usdt", hash: appTx.hash });
-        console.log(`  approve USDT -> ${appTx.hash}`);
+      const spender =
+        depRes.approvalAddress ?? String(depRes.txData.to ?? HINKAL_BSC_CONTRACTS.hinkalCore);
+      const appHash = await ensureAllowance(BSC_TOKENS.USDT, buyer, spender, depAmount);
+      if (appHash) {
+        txHashes.push({ label: "approve_usdt", hash: appHash });
+        console.log(`  approve USDT (${spender}) -> ${appHash}`);
       }
-      const depTx = await buyer.sendTransaction(depRes.txData);
+      const depTx = await buyer.sendTransaction(sanitizeEthersTxData(depRes.txData));
       await depTx.wait();
       txHashes.push({ label: "hinkal_deposit_200_usdt", hash: depTx.hash });
       console.log(`  deposit 2.00 USDT (0 bps) -> ${depTx.hash}`);
@@ -382,26 +423,32 @@ async function main() {
   if (shouldRun(3)) {
     console.log("\n=== Running Scenario 3: Unshield 0.60 FDUSD -> Live EIP-3009 x402 Settlement ===");
     sharedTempPay = Wallet.createRandom().connect(provider);
+    saveEphemeralKey("TempPay", sharedTempPay);
+
     const unshieldAmt = parseUnits("0.60", 18);
     const payAmt = parseUnits("0.05", 18);
     const txHashes = [];
 
     const wdRes = await api.executeWithdraw(buyerSession, {
       chainId: BSC_MAINNET_CHAIN_ID,
-      tokenAddress: BSC_TOKENS.FDUSD,
-      amount: unshieldAmt.toString(),
+      tokenAddresses: [BSC_TOKENS.FDUSD],
+      amounts: [unshieldAmt.toString()],
       recipientAddress: sharedTempPay.address,
+      feeToken: BSC_TOKENS.FDUSD,
     });
     if (wdRes.txHash) {
       txHashes.push({ label: "hinkal_unshield_060_fdusd", hash: String(wdRes.txHash) });
     }
-    console.log(`  waiting for 0.60 FDUSD on ephemeral ${sharedTempPay.address}...`);
-    await waitForErc20Balance(fdusd, sharedTempPay.address, unshieldAmt);
+    const minWait = (unshieldAmt * 80n) / 100n;
+    console.log(`  waiting for >=${formatUnits(minWait, 18)} FDUSD on ephemeral ${sharedTempPay.address}...`);
+    const received = await waitForErc20Balance(fdusd, sharedTempPay.address, minWait);
+    console.log(`  received ${formatUnits(received, 18)} FDUSD on ephemeral TempPay`);
 
+    const actualPay = received < payAmt ? received : payAmt;
     const auth = buildTransferWithAuthorization({
       from: sharedTempPay.address,
       to: merchant,
-      valueAtomic: payAmt,
+      valueAtomic: actualPay,
       maxTimeoutSeconds: 600,
     });
     const signed = await signTransferWithAuthorization(sharedTempPay, fdusdDomain, auth);
@@ -412,7 +459,7 @@ async function main() {
     const payTx = await relayer.sendTransaction({ to: BSC_TOKENS.FDUSD, data: calldata });
     await payTx.wait();
     txHashes.push({ label: "x402_fdusd_eip3009_005", hash: payTx.hash });
-    console.log(`  settled 0.05 FDUSD via NeutralRelayer -> ${payTx.hash}`);
+    console.log(`  settled ${formatUnits(actualPay, 18)} FDUSD via NeutralRelayer -> ${payTx.hash}`);
 
     const report = await verifyZeroLinkOnChain({
       provider,
@@ -427,20 +474,24 @@ async function main() {
     });
   }
 
-  // Scenario 4: Sub-50ms Fixed-Bucket Tab (5 calls x 0.02 = 0.10 FDUSD) + ~0.45 FDUSD Re-Shield (0 bps)
+  // Scenario 4: Sub-50ms Fixed-Bucket Tab (5 calls x 0.02 = 0.10 FDUSD) + remaining FDUSD Re-Shield (0 bps)
   if (shouldRun(4)) {
-    console.log("\n=== Running Scenario 4: 5-Call Shielded Tab + ~0.45 FDUSD Re-Shield (0 bps) ===");
+    console.log("\n=== Running Scenario 4: 5-Call Shielded Tab + Remaining FDUSD Re-Shield (0 bps) ===");
     const tempTab = sharedTempPay ?? Wallet.createRandom().connect(provider);
-    const currentBal = await fdusd.getFunction("balanceOf")(tempTab.address);
-    const needed = parseUnits("0.50", 18);
+    if (!sharedTempPay) saveEphemeralKey("TempTab", tempTab);
+
+    let currentBal = await fdusd.getFunction("balanceOf")(tempTab.address);
+    const needed = parseUnits("0.45", 18);
     if (currentBal < needed) {
+      const topUp = parseUnits("0.50", 18);
       await api.executeWithdraw(buyerSession, {
         chainId: BSC_MAINNET_CHAIN_ID,
-        tokenAddress: BSC_TOKENS.FDUSD,
-        amount: needed.toString(),
+        tokenAddresses: [BSC_TOKENS.FDUSD],
+        amounts: [topUp.toString()],
         recipientAddress: tempTab.address,
+        feeToken: BSC_TOKENS.FDUSD,
       });
-      await waitForErc20Balance(fdusd, tempTab.address, needed);
+      currentBal = await waitForErc20Balance(fdusd, tempTab.address, (topUp * 80n) / 100n);
     }
 
     const tab = new SessionTabClient({
@@ -459,11 +510,13 @@ async function main() {
     const split = tab.close();
     const txHashes = [];
 
-    // Settle 0.10 FDUSD due to merchant
+    // Settle 0.10 FDUSD due to merchant (clamped to actual available balance)
+    const dueAtomic = BigInt(split.merchantDueAtomic);
+    const merchantPay = currentBal < dueAtomic ? currentBal : dueAtomic;
     const mAuth = buildTransferWithAuthorization({
       from: tempTab.address,
       to: merchant,
-      valueAtomic: BigInt(split.merchantDueAtomic),
+      valueAtomic: merchantPay,
       maxTimeoutSeconds: 600,
     });
     const mSigned = await signTransferWithAuthorization(tempTab, fdusdDomain, mAuth);
@@ -475,34 +528,38 @@ async function main() {
     await mTx.wait();
     txHashes.push({ label: "tab_merchant_settle_010_fdusd", hash: mTx.hash });
 
-    // Re-shield remaining balance (~0.45 FDUSD) via NeutralRelayer -> deposit-for-other (0 bps)
+    // Re-shield actual remaining balance via NeutralRelayer -> deposit-for-other (0 bps)
     const remaining = await fdusd.getFunction("balanceOf")(tempTab.address);
-    const reshield = await executeEip3009ZeroDoxxReshield({
-      provider,
-      relayerSigner: relayer,
-      relayerHinkalApi: api,
-      relayerHinkalSession: relayerSession,
-      buyerMainWalletAddress: buyer.address,
-      buyerRecipientInfo: buyerRecip.recipientInfo,
-      tempSigner: tempTab,
-      tokenAddress: BSC_TOKENS.FDUSD,
-      amountAtomic: remaining,
-    });
-    txHashes.push({ label: "tab_change_sweep_eip3009", hash: reshield.sweepTxHash });
-    txHashes.push({ label: "tab_change_reshield_0bps", hash: reshield.reshieldTxHash });
+    if (remaining > 0n) {
+      const reshield = await executeEip3009ZeroDoxxReshield({
+        provider,
+        relayerSigner: relayer,
+        relayerHinkalApi: api,
+        relayerHinkalSession: relayerSession,
+        buyerMainWalletAddress: buyer.address,
+        buyerRecipientInfo: buyerRecip.recipientInfo,
+        tempSigner: tempTab,
+        tokenAddress: BSC_TOKENS.FDUSD,
+        amountAtomic: remaining,
+      });
+      txHashes.push({ label: "tab_change_sweep_eip3009", hash: reshield.sweepTxHash });
+      txHashes.push({ label: "tab_change_reshield_0bps", hash: reshield.reshieldTxHash });
 
-    const report = await verifyZeroLinkOnChain({
-      provider,
-      tempWallet: tempTab.address,
-      mainWallet: buyer.address,
-      txHashes: [mTx.hash, reshield.sweepTxHash, reshield.reshieldTxHash],
-    });
-    console.log(`  5-call tab signed in ${elapsedMs}ms | re-shielded ${formatUnits(remaining, 18)} FDUSD | verdict=${report.verdict}`);
-    updateScenario(proofs, 4, {
-      status: "VERIFIED_ONCHAIN",
-      txHashes,
-      zeroLinkVerdict: report.verdict,
-    });
+      const report = await verifyZeroLinkOnChain({
+        provider,
+        tempWallet: tempTab.address,
+        mainWallet: buyer.address,
+        txHashes: [mTx.hash, reshield.sweepTxHash, reshield.reshieldTxHash],
+      });
+      console.log(`  5-call tab signed in ${elapsedMs}ms | re-shielded ${formatUnits(remaining, 18)} FDUSD | verdict=${report.verdict}`);
+      updateScenario(proofs, 4, {
+        status: "VERIFIED_ONCHAIN",
+        txHashes,
+        zeroLinkVerdict: report.verdict,
+      });
+    } else {
+      throw new Error("No remaining FDUSD left on TempTab to re-shield.");
+    }
   }
 
   // Scenario 5: Showpiece HTTP 503 Honeytrap (Control DOXXED vs Unlinked ZERO-DOXX)
@@ -514,6 +571,7 @@ async function main() {
 
     // Control (DOXXED): VictimControl funds TempVictim with 0.20 FDUSD and recovers directly via vulnerable wd()
     const tempVictim = Wallet.createRandom().connect(provider);
+    saveEphemeralKey("TempVictim", tempVictim);
     const fdusdVictim = new Contract(BSC_TOKENS.FDUSD, ERC20_IFACE, victim);
     const seedTx = await fdusdVictim.getFunction("transfer")(tempVictim.address, controlAmt);
     await seedTx.wait();
@@ -547,16 +605,20 @@ async function main() {
 
     // Protected (ZERO-DOXX): Unshield 0.25 FDUSD -> TempProtected -> NeutralRelayer deposit-for-other
     const tempProtected = Wallet.createRandom().connect(provider);
+    saveEphemeralKey("TempProtected", tempProtected);
     const wdProt = await api.executeWithdraw(buyerSession, {
       chainId: BSC_MAINNET_CHAIN_ID,
-      tokenAddress: BSC_TOKENS.FDUSD,
-      amount: protectedAmt.toString(),
+      tokenAddresses: [BSC_TOKENS.FDUSD],
+      amounts: [protectedAmt.toString()],
       recipientAddress: tempProtected.address,
+      feeToken: BSC_TOKENS.FDUSD,
     });
     if (wdProt.txHash) {
       txHashes.push({ label: "protected_hinkal_unshield_025", hash: String(wdProt.txHash) });
     }
-    await waitForErc20Balance(fdusd, tempProtected.address, protectedAmt);
+    const minProtectedWait = (protectedAmt * 80n) / 100n;
+    const receivedProtected = await waitForErc20Balance(fdusd, tempProtected.address, minProtectedWait);
+    console.log(`  protected TempProtected received ${formatUnits(receivedProtected, 18)} FDUSD`);
 
     const protectedRes = await executeEip3009ZeroDoxxReshield({
       provider,
@@ -567,7 +629,7 @@ async function main() {
       buyerRecipientInfo: buyerRecip.recipientInfo,
       tempSigner: tempProtected,
       tokenAddress: BSC_TOKENS.FDUSD,
-      amountAtomic: protectedAmt,
+      amountAtomic: receivedProtected,
     });
     txHashes.push({ label: "protected_neutral_sweep", hash: protectedRes.sweepTxHash });
     txHashes.push({ label: "protected_reshield_0bps", hash: protectedRes.reshieldTxHash });
