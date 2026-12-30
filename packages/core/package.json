@@ -1,0 +1,29 @@
+{
+  "name": "@unlinked/core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Core protocol library for Unlinked: BSC EIP-3009 pre-flight guard, x402 v1/v2 codec, Hinkal REST/WaaS clients, fixed-bucket private tabs, delivery guard, and selective disclosure receipts.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ethers": "^6.13.4",
+    "tweetnacl": "^1.0.3",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.9"
+  }
+}

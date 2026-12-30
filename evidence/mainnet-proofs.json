@@ -1,0 +1,65 @@
+{
+  "status": "AWAITING_FUNDED_EXECUTION",
+  "chainId": 56,
+  "network": "BNB Smart Chain Mainnet",
+  "updatedAt": null,
+  "note": "Scenario 1 is verified live via read-only BSC Mainnet RPC. Scenarios 2–6 await explicit operator funding & approval of 3 isolated EOAs before broadcasting real-money TXs.",
+  "estimatedCostNote": "Seed ~$12–$15 USDT + ~0.01 BNB across BuyerMain, NeutralRelayer, and VictimControl; ~95% returns to your wallets (net fees ~$0.50–$1.00).",
+  "honeytrapGraphCheck": null,
+  "scenarios": [
+    {
+      "id": 1,
+      "title": "1-of-50 BSC EIP-3009 Audit & Pre-Flight Trap Guard",
+      "status": "VERIFIED_READONLY",
+      "description": "Live RPC audit of all 50 Hinkal BSC tokens confirms only FDUSD supports EIP-3009. Pre-flight guard blocks USDT/USDC unshields before 1 wei leaves Hinkal.",
+      "hinkalFeatures": ["GET /supported-tokens?chainId=56", "Pre-Flight Guard"],
+      "txHashes": [],
+      "zeroLinkVerdict": null
+    },
+    {
+      "id": 2,
+      "title": "In-Pool Private Auto-Swap (5.00 USDT → FDUSD)",
+      "status": "AWAITING_FUNDED_EXECUTION",
+      "description": "Deposit 5.00 USDT into Hinkal Core (0 bps) and swap privately inside the shielded balance to FDUSD (~8s) with zero public DEX trace.",
+      "hinkalFeatures": ["POST /deposit", "GET /get-swap-data", "POST /swap"],
+      "txHashes": [],
+      "zeroLinkVerdict": null
+    },
+    {
+      "id": 3,
+      "title": "Real Private x402 Payment (FDUSD EIP-3009)",
+      "status": "AWAITING_FUNDED_EXECUTION",
+      "description": "Unshield 1.00 FDUSD to isolated enclave sub-wallet and settle live FDUSD.transferWithAuthorization against @unlinked/middleware.",
+      "hinkalFeatures": ["POST /withdraw", "FDUSD EIP-3009"],
+      "txHashes": [],
+      "zeroLinkVerdict": null
+    },
+    {
+      "id": 4,
+      "title": "Sub-50ms Fixed-Bucket Tab + Change Re-Shield (0 bps)",
+      "status": "AWAITING_FUNDED_EXECUTION",
+      "description": "Execute 5 consecutive Ed25519 voucher calls (0.25 FDUSD total), settle merchant due, and re-shield 0.75 FDUSD change via deposit-for-other.",
+      "hinkalFeatures": ["Hinkal WaaS", "POST /private-send", "POST /deposit-for-other"],
+      "txHashes": [],
+      "zeroLinkVerdict": null
+    },
+    {
+      "id": 5,
+      "title": "Showpiece: HTTP 503 Honeytrap (Control DOXXED vs Unlinked ZERO-DOXX)",
+      "status": "AWAITING_FUNDED_EXECUTION",
+      "description": "Control sweeps 0.50 FDUSD via VictimControlWallet (DOXXED_LINK_FOUND). Protected sweeps via NeutralRelayer into Hinkal deposit-for-other (UNLINKED_VERIFIED).",
+      "hinkalFeatures": ["Neutral Relayer", "POST /deposit-for-other (0 bps)"],
+      "txHashes": [],
+      "zeroLinkVerdict": null
+    },
+    {
+      "id": 6,
+      "title": "Cross-Chain x402 (BSC → Base USDC) & Adversarial Guards",
+      "status": "AWAITING_FUNDED_EXECUTION",
+      "description": "Route cross-chain x402 payment via Hinkal Private Send Bridge (LI.FI enclave) and verify rogue 10× price-jump, HTTP 500, and prompt-injection rejections.",
+      "hinkalFeatures": ["GET /get-private-send-bridge-quote", "POST /private-send-bridge"],
+      "txHashes": [],
+      "zeroLinkVerdict": null
+    }
+  ]
+}

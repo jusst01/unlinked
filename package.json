@@ -1,0 +1,25 @@
+{
+  "name": "unlinked-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unlinked — Private x402 API Payment & Zero-Doxx Recovery Rail on BNB Smart Chain Mainnet (Hinkal Track)",
+  "license": "MIT",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter @unlinked/core build && pnpm --filter @unlinked/relayer build && pnpm --filter @unlinked/middleware build && pnpm --filter @unlinked/mcp build && pnpm --filter @unlinked/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "dev:web": "pnpm --filter @unlinked/web dev",
+    "audit:bsc50": "node scripts/audit-bsc-50-eip3009.mjs",
+    "verify:mainnet": "node scripts/verify-mainnet.mjs",
+    "prove:mainnet": "node scripts/run-mainnet-proofs.mjs"
+  },
+  "devDependencies": {
+    "ethers": "^6.13.4",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.9"
+  }
+}

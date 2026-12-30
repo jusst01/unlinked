@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { GET as demoFeedGet } from "../src/app/api/x402/demo-feed/route";
+import { POST as tabPost } from "../src/app/api/tab/route";
+import { POST as honeytrapPost } from "../src/app/api/lab/honeytrap/route";
+
+describe("@unlinked/web API routes", () => {
+  it("returns HTTP 402 with dual-scheme offers on unpaid /api/x402/demo-feed", async () => {
+    const res = await demoFeedGet(new Request("http://localhost/api/x402/demo-feed"));
+    expect(res.status).toBe(402);
+    expect(res.headers.get("payment-required")).toBeTruthy();
+    const body = (await res.json()) as { accepts: Array<{ scheme: string }> };
+    expect(body.accepts.map((a) => a.scheme)).toEqual(["exact", "unlinked-tab"]);
+  });
+
+  it("opens, runs 5 calls with 503 rollback, and closes a session tab cleanly", async () => {
+    const openRes = await tabPost(
+      new Request("http://localhost/api/tab", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "open", tokenSymbol: "USDT", minNeededUsd: 1 }),
+      })
+    );
+    expect(openRes.status).toBe(200);
+    const opened = (await openRes.json()) as { tab: { tabId: string } };
+
+    const callRes = await tabPost(
+      new Request("http://localhost/api/tab", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "call",
+          tabId: opened.tab.tabId,
+          calls: 5,
+          costPerCall: "0.05",
+          scenario: "honeytrap-503",
+        }),
+      })
+    );
+    const called = (await callRes.json()) as { spentFormatted: string; calls: Array<{ rolledBack: boolean }> };
+    expect(called.spentFormatted).toBe("0.0");
+    expect(called.calls.every((c) => c.rolledBack)).toBe(true);
+  });
+
+  it("produces DOXXED vs UNLINKED_VERIFIED side-by-side honeytrap comparison", async () => {
+    const res = await honeytrapPost(
+      new Request("http://localhost/api/lab/honeytrap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: "FDUSD" }),
+      })
+    );
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as {
+      vanilla: { graphReport: { isDoxxed: boolean } };
+      protected: { graphReport: { isDoxxed: boolean; mainWalletAppearances: number } };
+    };
+    expect(data.vanilla.graphReport.isDoxxed).toBe(true);
+    expect(data.protected.graphReport.isDoxxed).toBe(false);
+    expect(data.protected.graphReport.mainWalletAppearances).toBe(0);
+  });
+});

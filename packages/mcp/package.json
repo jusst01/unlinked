@@ -1,0 +1,28 @@
+{
+  "name": "@unlinked/mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Drop-in safe stdio MCP server replacing @hinkal/mcp@0.0.8's vulnerable x402 tools with EIP-3009 pre-flight guard, fixed-bucket tabs, delivery guard, and zero-doxx recovery.",
+  "license": "MIT",
+  "bin": {
+    "unlinked-mcp": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "@unlinked/core": "workspace:*",
+    "@unlinked/relayer": "workspace:*",
+    "ethers": "^6.13.4",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.9"
+  }
+}

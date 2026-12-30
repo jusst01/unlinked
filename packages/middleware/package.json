@@ -1,0 +1,28 @@
+{
+  "name": "@unlinked/middleware",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "5-line Next.js, Express, and Hono paywall middleware advertising both EIP-3009 FDUSD (exact) and BNB-native Shielded Tabs (unlinked-tab) on BSC Mainnet.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@unlinked/core": "workspace:*",
+    "ethers": "^6.13.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.9"
+  }
+}
