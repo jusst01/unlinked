@@ -108,11 +108,10 @@ export default function ScannerPage() {
   }, [audit, filter, query]);
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 pb-20 pt-8 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-[12px] text-emeraldPass">LIVE BSC MAINNET RPC AUDIT</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">
+          <h1 className="text-3xl font-bold tracking-tight text-ink">
             50-Token Hinkal EIP-3009 Scanner
           </h1>
           <p className="mt-1.5 max-w-2xl text-[15px] text-muted">

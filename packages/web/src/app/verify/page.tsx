@@ -50,10 +50,9 @@ export default async function VerifyPage() {
   ]);
 
   return (
-    <div className="space-y-10">
+    <div className="mx-auto w-full max-w-6xl space-y-10 px-4 pb-20 pt-8 sm:px-6 lg:px-8">
       <div className="border-b border-border pb-6">
-        <p className="font-mono text-[12px] text-emeraldPass">JUDGE &amp; AUDITOR HUB</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">
+        <h1 className="text-3xl font-bold tracking-tight text-ink">
           Verification &amp; Proof Ledger (BSC Mainnet 56)
         </h1>
         <p className="mt-1.5 max-w-2xl text-[15px] text-muted">
@@ -105,7 +104,7 @@ export default async function VerifyPage() {
             <div className="mt-1 text-lg font-semibold tabular-nums text-emeraldPass">0 bps</div>
           </div>
         </div>
-        <div className="mt-4 rounded-md bg-[#111214] p-4 font-mono text-[12px] text-[#E7E5DE]">
+        <div className="mt-4 rounded-md border border-navyBorder bg-navy p-4 font-mono text-[12px] text-slate-200">
           pnpm verify:mainnet &amp;&amp; pnpm prove:mainnet -- --dry-run
         </div>
       </section>

@@ -2,22 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 @layer base {
   html,
   body {
-    background-color: #faf9f6;
-    color: #111214;
+    background-color: #f4f7fb;
+    color: #0b1324;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   * {
-    border-color: #e4e2dc;
+    border-color: #dce4f0;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.clearinghouse-grid {
+  background-image:
+    radial-gradient(60rem 28rem at 50% -6rem, rgba(37, 87, 214, 0.22), transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+.pressable {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.panel-enter {
+  animation: panelFadeIn 220ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

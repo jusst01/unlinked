@@ -142,10 +142,9 @@ export default function LabPage() {
   };
 
   return (
-    <div className="space-y-12">
+    <div className="mx-auto w-full max-w-6xl space-y-12 px-4 pb-20 pt-8 sm:px-6 lg:px-8">
       <div className="border-b border-border pb-6">
-        <p className="font-mono text-[12px] text-vermilion">INTERACTIVE ATTACK LAB</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">
+        <h1 className="text-3xl font-bold tracking-tight text-ink">
           HTTP 503 Honeytrap &amp; Private x402 Sandbox
         </h1>
         <p className="mt-1.5 max-w-2xl text-[15px] text-muted">
@@ -367,7 +366,7 @@ export default function LabPage() {
           </div>
         </div>
         {x402Probe && (
-          <pre className="max-h-72 overflow-auto rounded-md border border-border bg-[#111214] p-4 font-mono text-[12px] text-[#E7E5DE]">
+          <pre className="max-h-72 overflow-auto rounded-md border border-navyBorder bg-navy p-4 font-mono text-[12px] text-slate-200">
             {`HTTP ${x402Probe.status}\n` + JSON.stringify(x402Probe.body, null, 2)}
           </pre>
         )}

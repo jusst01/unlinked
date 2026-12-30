@@ -282,7 +282,7 @@ export function WalletLiveTester() {
             <button
               onClick={connectWallet}
               disabled={connecting}
-              className="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2 text-[13px] font-medium text-surface disabled:opacity-60"
+              className="pressable inline-flex items-center gap-2 rounded-md bg-cobalt px-4 py-2 text-[13px] font-medium text-white hover:bg-cobaltHover disabled:opacity-60"
             >
               <WalletIcon className="h-4 w-4" />
               {connecting ? "Connecting…" : "Connect wallet"}
@@ -367,7 +367,7 @@ export function WalletLiveTester() {
       )}
 
       {rawResponse && (
-        <pre className="max-h-64 overflow-auto rounded-md border border-border bg-[#111214] p-4 font-mono text-[12px] text-[#E7E5DE]">
+        <pre className="max-h-64 overflow-auto rounded-md border border-navyBorder bg-navy p-4 font-mono text-[12px] text-slate-200">
           {rawResponse}
         </pre>
       )}
