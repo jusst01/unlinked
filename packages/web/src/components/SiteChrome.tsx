@@ -6,9 +6,7 @@ import { useEffect, useState } from "react";
 
 const NAV_ITEMS = [
   { href: "/pay", label: "Pay" },
-  { href: "/", label: "Overview" },
-  { href: "/lab", label: "503 Lab" },
-  { href: "/verify", label: "Proof Ledger" },
+  { href: "/verify", label: "Verify" },
   { href: "/docs", label: "Docs" },
 ];
 
@@ -59,14 +57,14 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1 overflow-x-auto sm:gap-2" aria-label="Primary">
+        <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
-            const active = pathname === item.href;
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
                   active
                     ? "bg-ink text-surface"
                     : "text-muted hover:bg-subtle hover:text-ink"
@@ -94,12 +92,11 @@ export function SiteHeader() {
               </a>
             </span>
             <span>
-              EIP-3009 BSC:{" "}
-              <strong className="font-semibold text-vermilion">1 / 50 (FDUSD only)</strong>
-            </span>
-            <span>
-              deposit-for-other:{" "}
+              Stealth Receive &amp; Blind Refund:{" "}
               <strong className="font-semibold text-emeraldPass">0 bps</strong>
+            </span>
+            <span className="hidden md:inline">
+              Private Payments, Stealth Invoices &amp; Blind Refunds on BNB Chain
             </span>
           </div>
           <div className="flex items-center gap-4">
@@ -131,19 +128,32 @@ export function SiteFooter() {
     <footer className="border-t border-border bg-paper py-8">
       <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 text-[13px] text-muted sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <div>
-          <span className="font-medium text-ink">Unlinked</span> — Private x402 API payment &amp;
-          zero-doxx recovery rail built on Hinkal Protocol (BSC Mainnet, Chain 56).
+          <span className="font-medium text-ink">Unlinked</span> — Private Payments, Stealth
+          Invoices &amp; Blind Refunds on BNB Chain (powered by Hinkal BSC Mainnet).
         </div>
         <div className="flex flex-wrap gap-5 font-mono text-[12px]">
           <Link href="/scanner" className="hover:text-ink">
-            50-Token Audit
+            50-Token BSC Audit
           </Link>
-          <Link href="/verify" className="hover:text-ink">
-            Proof Ledger
+          <Link href="/lab" className="hover:text-ink">
+            503 Honeytrap Lab
           </Link>
-          <Link href="/docs" className="hover:text-ink">
-            Docs &amp; Whitepaper
-          </Link>
+          <a
+            href="https://github.com/jusst01/unlinked"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-ink"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://bscscan.com/address/0x7cb60446d7635C68EDf1c568cac74A1f98c1Cfa4"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-ink"
+          >
+            0x7cb6…Cfa4
+          </a>
         </div>
       </div>
     </footer>

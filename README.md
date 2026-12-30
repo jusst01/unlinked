@@ -1,58 +1,60 @@
-# Unlinked
+# Unlinked v0.2.0 — Global Private Payment Hub on BNB Chain
 
-> **Pay any `x402` API on BNB Chain. Stay Unlinked — even on `HTTP 503`.**
+> **Send, Receive & Refund Privately on BNB Chain — Without Exposing Either Wallet.**
 
 Built for **BNB Privacy Hackathon — Hinkal Track** (*Private Transactions on BNB Chain*, `chainId: 56`).  
-Routes natively through Hinkal Protocol production contracts (`Hinkal.sol` `0x7cb60446d7635C68EDf1c568cac74A1f98c1Cfa4`, `HinkalHelper` `0x22EC8949E47795E01A8e42D60f7681075071fD95`, GCP Confidential Space enclave `https://api.hinkal.io`). **Zero custom Solidity contracts required.**
+- **Live App:** https://unlinked-eta.vercel.app (`/pay`, `/verify`, `/docs`, plus `/lab` & `/scanner`)  
+- **GitHub:** https://github.com/jusst01/unlinked  
+- **Hinkal Production Contracts (BSC 56):** `Hinkal.sol` `0x7cb60446d7635C68EDf1c568cac74A1f98c1Cfa4` · `HinkalHelper` `0x22EC8949E47795E01A8e42D60f7681075071fD95` · GCP AMD SEV-SNP Enclave `https://api.hinkal.io`  
+- **No custom smart contracts deployed.**
 
 ---
 
-## Verified Problems Found & Fixed
+## Why Unlinked Exists (Beyond Basic Private Send)
 
-1. **The 1-of-50 BSC EIP-3009 Wall (`evidence/bsc-50-eip3009-audit.json`):**  
-   Live RPC auditing of all 50 Hinkal-supported BSC Mainnet tokens proves **only `FDUSD` (`0xc5f0…16409`) implements EIP-3009 `transferWithAuthorization`** (`version()` reverts, yet `DOMAIN_SEPARATOR()` matches EIP-712 `version="1"`). All other 49 tokens (`USDT`, `USDC`, `BNB`, `WBNB`, `DAI`, `BUSD`, etc.) revert.
-   In `@hinkal/mcp@0.0.8`, `pd()` never checks EIP-3009 before unshielding funds to a 0-gas temporary wallet, and `recover_x402_temp_wallets` (`wd()`) only encodes `transferWithAuthorization` — stranding non-EIP-3009 funds permanently.
-2. **The HTTP 503 Honeytrap Doxxing Bug (`@hinkal/mcp@0.0.8`):**  
-   Even on `FDUSD` (BSC) or `USDC` (Base), `recover_x402_temp_wallets` submits `transferWithAuthorization(from=TempWallet, to=MainWallet)` from `fromAddress: MainWallet`. Returning `HTTP 503` once lets any paid API link a buyer's main wallet on BscScan. Unencrypted temp keys are also written to `x402-temp-wallets.jsonl`.
-3. **Exact-Amount Correlation & Blind Pay-Before-Verify:**  
-   Unlinked replaces single-call unshields with fixed-bucket (`$0.50–$5.00`) in-memory Ed25519 session tabs (`<50ms`/call), deterministic Delivery Guards (HTTP 503/500, schema, freshness, prompt-injection firewall), and **zero-fee (`0 bps`) Hinkal `deposit-for-other` recovery** via an isolated **Neutral Relayer**.
+Every standard blockchain wallet — MetaMask, Trust Wallet, Binance Web3 Wallet, and KYC-bound **Binance Agentic Wallets (`name.ai`)** — is a glass bank account. Basic private-send wrappers only solve one-way transfers (`Alice → Bob`), breaking down the moment real commerce happens:
+
+1. **Stealth Payment Links & Invoices (`0 bps`):** Share a PayPal.me-style Stealth Link (blank amount) or fixed-amount Freelancer/Merchant Invoice built from Hinkal's encrypted `recipientInfo` + `POST /deposit-for-other` (`0 bps`). Receivers never publish their `0x...` treasury address.
+2. **Two-Way Encrypted Return Envelope (`0 bps` Blind Refund):** Every payment can embed an encrypted buyer `recipientInfo` + SHA-256 commitment (`unlinked_ret_v1_...`). On cancellation, overpayment, dispute, or HTTP `503`, merchants/relayers execute a 1-click Blind Refund straight back into the buyer's shielded Hinkal balance (`0 bps`, `0` edges to `MainWallet`).
+3. **Selective Disclosure Receipts:** Cryptographic SHA-256 receipts (JSON + CSV export) proving payment for tax, accounting, or dispute resolution without revealing wallet balance or history.
+4. **Active Anti-Leak Guard & Live BSC TX Leak Checker:** Real-time heuristic advisor flagging unique fingerprint amounts (e.g. `147.83`) and rapid matching withdrawals (`<300s`), plus `POST /api/leak-check` calling `verifyZeroLinkOnChain` on any pasted BSC TX hash.
+5. **Engineering Proof & Agentic Ecosystem Moat:** Thin `bnbagent-sdk` (ERC-8004/ERC-8183) & Binance Agentic Wallet adapter, `x402` paywall middleware, plus live audit fixes for `@hinkal/mcp@0.0.8` (**1/50** BSC EIP-3009 wall & **HTTP 503 Honeytrap** temp-wallet doxxing).
 
 ---
 
-## Packages
+## All 4 Hinkal Flow Patterns Unified
+
+| Hinkal Pattern | Unlinked Flow | Fee |
+|---|---|---|
+| `public-to-private` | Vault Shield (`POST /deposit`) & Stealth Receive (`POST /deposit-for-other`) | `0 bps` |
+| `private-to-private` | Shielded Balance Routing inside AMD SEV-SNP enclave | `0–10 bps` |
+| `private-to-public` | Unlinked Exit / Withdraw (`POST /withdraw`) | `25 bps` |
+| `public-to-public` (private routing) | Address / Multi-Recipient Split (`POST /private-send`) & Blind Refund (`0 bps`) | `0–25 bps` |
+
+---
+
+## Hinkal Judging Criteria Alignment
+
+- **Real-world usefulness:** One familiar payment hub for everyday buyers, freelancers, remote teams, treasuries, and permanent-identity AI agents (`name.ai` / ERC-8004).
+- **End-to-end integration:** Uses Hinkal Core, `/create-session`, `/recipient-info`, `/balance`, `/get-fee`, `/deposit`, `/deposit-for-other`, `/private-send`, `/withdraw`, and `/attestation` directly on BSC Mainnet (`chainId: 56`).
+- **Privacy design (explicit limits):** Protects `MainWallet ↔ Counterparty`, receiver treasury balances, refund return paths, and temp-wallet sweeps; openly documents residual amount/timing correlation risks (mitigated by Active Anti-Leak Guard round buckets), Hinkal enclave/relayer trust boundaries, and KYT deposit screening.
+- **Usability:** Simplified 3-link top nav (`Pay | Verify | Docs`) and 3 focused tabs in `/pay` (`Send`, `Request & Refund`, `Vault & Leak Check`). Technical deep-dives remain live at `/lab` and `/scanner`.
+
+---
+
+## Packages & Verification
 
 | Package | Purpose |
 |---|---|
-| `packages/core` (`@unlinked/core`) | EIP-3009 pre-flight guard, `x402` v1/v2 codec, Hinkal REST & WaaS (`X-Stamp`) clients, fixed-bucket tabs, Delivery Guard, selective disclosure receipts, route planner |
-| `packages/relayer` (`@unlinked/relayer`) | Neutral Zero-Doxx Re-Shield Relayer (EIP-3009 zero-gas-drip + trapped-token rescue) & live BSC RPC Zero-Link Graph Verifier |
-| `packages/middleware` (`@unlinked/middleware`) | 5-line Next.js, Express, and Hono paywall adapters advertising both `exact` (`FDUSD`) and `unlinked-tab` (`USDT`/`USDC`/`BNB`) |
-| `packages/mcp` (`@unlinked/mcp`) | Drop-in safe stdio MCP server (`unlinked_scan_bsc50`, `unlinked_quote_x402`, `unlinked_pay_x402`, `unlinked_open_tab`, `unlinked_call_tab`, `unlinked_recover_zero_doxx`) |
-| `packages/web` (`@unlinked/web`) | Next.js 15 app: `/` overview, `/scanner` live 50-token BSC audit, `/lab` 503 Honeytrap & Tab sandbox, `/verify` proof ledger, `/docs` forensic whitepaper |
-
----
-
-## Quickstart & Zero-Key Verification
-
-Requires Node.js `>=22` and `pnpm@10`.
+| `packages/core` (`@unlinked/core`) | `stealth-commerce.ts` (Stealth Links, Return Envelopes, Anti-Leak Guard), `bnbagent-adapter.ts` (ERC-8004/ERC-8183), Hinkal REST/WaaS clients, EIP-3009 guard, x402 codec, Delivery Guard, Selective Receipts |
+| `packages/relayer` (`@unlinked/relayer`) | Neutral Zero-Doxx Re-Shield Relayer (`deposit-for-other`, `0 bps`) & live BSC RPC Zero-Link Graph Verifier |
+| `packages/middleware` (`@unlinked/middleware`) | 5-line Next.js, Express, and Hono `x402` paywall adapters |
+| `packages/mcp` (`@unlinked/mcp`) | Safe stdio MCP server fixing `@hinkal/mcp@0.0.8` 503 recovery & plaintext key leaks |
+| `packages/web` (`@unlinked/web`) | Next.js 15 App Router web app (`/`, `/pay`, `/verify`, `/docs`, `/lab`, `/scanner`) |
 
 ```bash
-pnpm install
-pnpm build
-pnpm typecheck
-pnpm test
-pnpm audit:bsc50        # Re-runs live read-only 50-token BSC Mainnet EIP-3009 audit
-pnpm verify:mainnet     # Zero-key check: BSC RPC, Hinkal Core/Helper, AMD SEV attestation, FDUSD staticCall
-pnpm dev:web            # Opens http://localhost:3000
+pnpm install && pnpm build && pnpm typecheck && pnpm test
+pnpm verify:mainnet       # Zero-key live BSC RPC + Hinkal Core/Helper + AMD SEV attestation check
+pnpm prove:mainnet        # Dry-run only (0 TX broadcast); requires --execute-mainnet --confirm-spend
+pnpm sweep:back           # Dry-run only; reclaims shielded + public + ephemeral balances
 ```
-
-Gated real-money BSC Mainnet execution (refuses to run without funded keys + explicit `--execute-mainnet`):
-
-```bash
-pnpm prove:mainnet -- --dry-run
-```
-
-## Honest Status & Limits
-
-- **Live read-only proofs:** All 50 Hinkal BSC tokens audited on-chain, `FDUSD` EIP-3009 `staticCall(value=0)` passed, `USDT`/`USDC` reverted, and Hinkal GCP AMD SEV-SNP `/attestation` nonce echo verified.
-- **Real-money TX proofs:** Marked honestly as `AWAITING_FUNDED_EXECUTION` in `evidence/mainnet-proofs.json` until executed with funded test wallets (`~$12–$15 USDT + ~0.01 BNB`, ~95% returned).
-- **Relayer trust:** Neutral Relayer prevents direct `TempWallet ↔ MainWallet` links on BscScan while knowing `recipientInfo` to submit `deposit-for-other`. It never holds spending keys to `MainWallet`.

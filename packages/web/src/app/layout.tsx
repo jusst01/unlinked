@@ -15,11 +15,25 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const APP_TITLE = "Unlinked — Private Payments, Stealth Invoices & Blind Refunds on BNB Chain";
+const APP_DESC =
+  "Send, receive via Stealth Links, and issue 0% fee Blind Refunds on BNB Smart Chain Mainnet without exposing either wallet. Built on Hinkal Protocol for everyday users, businesses, and permanent-identity AI agents.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://unlinked-bnb.vercel.app"),
-  title: "Unlinked — Private x402 API Payment & Zero-Doxx Recovery on BNB Chain",
-  description:
-    "Pay any x402 API on BNB Smart Chain Mainnet using any of Hinkal's 50 tokens. Pre-flight EIP-3009 guard, auto in-pool FDUSD swap, sub-50ms shielded tabs, and zero-doxx 503 recovery via deposit-for-other.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://unlinked-eta.vercel.app"),
+  title: APP_TITLE,
+  description: APP_DESC,
+  openGraph: {
+    title: APP_TITLE,
+    description: APP_DESC,
+    type: "website",
+    siteName: "Unlinked",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: APP_TITLE,
+    description: APP_DESC,
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

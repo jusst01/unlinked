@@ -7,3 +7,5 @@ export * from "./session-tab.js";
 export * from "./delivery-guard.js";
 export * from "./receipt.js";
 export * from "./unlinked-client.js";
+export * from "./stealth-commerce.js";
+export * from "./bnbagent-adapter.js";

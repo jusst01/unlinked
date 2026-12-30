@@ -35,19 +35,19 @@ export default function OpenGraphImage() {
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.06, letterSpacing: "-0.04em" }}>
-            Pay any x402 API on BNB Chain.
+          <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.06, letterSpacing: "-0.04em" }}>
+            Bank-grade payment privacy
             <br />
-            Stay Unlinked — even on 503.
+            for BNB Chain.
           </div>
           <div style={{ fontSize: 26, color: "#575B66" }}>
-            1/50 EIP-3009 BSC auto-swap · Sub-50ms shielded tabs · Zero-doxx Hinkal recovery
+            Stealth Links · 0% Blind Refunds · Selective Receipts · Agentic Wallet Rail
           </div>
         </div>
         <div style={{ display: "flex", gap: 40, fontSize: 22, color: "#575B66" }}>
           <span>Hinkal Core 0x7cb6…Cfa4</span>
-          <span>FDUSD 1/50 EIP-3009</span>
           <span>0 bps deposit-for-other</span>
+          <span>4/4 Hinkal Flow Patterns</span>
         </div>
       </div>
     ),

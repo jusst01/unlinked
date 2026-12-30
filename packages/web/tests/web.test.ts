@@ -3,6 +3,7 @@ import { GET as demoFeedGet } from "../src/app/api/x402/demo-feed/route";
 import { POST as tabPost } from "../src/app/api/tab/route";
 import { POST as honeytrapPost } from "../src/app/api/lab/honeytrap/route";
 import { POST as relayPost } from "../src/app/api/hinkal/relay/route";
+import { POST as leakCheckPost } from "../src/app/api/leak-check/route";
 
 describe("@unlinked/web API routes", () => {
   it("returns HTTP 402 with dual-scheme offers on unpaid /api/x402/demo-feed", async () => {
@@ -73,5 +74,31 @@ describe("@unlinked/web API routes", () => {
       })
     );
     expect(res.status).toBe(400);
+  });
+
+  it("validates txHash and mainWallet strictly on POST /api/leak-check", async () => {
+    const badTx = await leakCheckPost(
+      new Request("http://localhost/api/leak-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          txHash: "not-a-hash",
+          mainWallet: "0x000000000000000000000000000000000000dEaD",
+        }),
+      })
+    );
+    expect(badTx.status).toBe(400);
+
+    const badAddr = await leakCheckPost(
+      new Request("http://localhost/api/leak-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          txHash: "0x" + "1".repeat(64),
+          mainWallet: "0xinvalid",
+        }),
+      })
+    );
+    expect(badAddr.status).toBe(400);
   });
 });

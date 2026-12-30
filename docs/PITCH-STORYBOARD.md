@@ -1,7 +1,10 @@
-# Unlinked — 2m30s Demo Video Storyboard
+# Unlinked v0.2.0 — 2m30s Demo Video Storyboard
 
-1. **0:00–0:20 · Hook (The Bug):** Open `/scanner` live. Show **49 RED / 1 GREEN (`FDUSD`)** across all 50 Hinkal BSC Mainnet tokens. Click **Run live eth_call proof** — `FDUSD` passes (`version="1"` matches `DOMAIN_SEPARATOR`), `USDT`/`USDC` revert.
-2. **0:20–0:50 · The HTTP 503 Honeytrap:** Open `/lab`, click **Trigger 503 honeytrap**. Contrast red card (vanilla `@hinkal/mcp@0.0.8`: `tx.from=MainWallet`, `DOXXED_LINK_FOUND`, plaintext `x402-temp-wallets.jsonl`) vs green card (**Unlinked**: `tx.from=NeutralRelayer`, `0 bps deposit-for-other`, `UNLINKED_VERIFIED`).
-3. **0:50–1:25 · Real BSC Mainnet Proofs:** Open `/verify`, walk through BscScan TXs (Deposit USDT → In-Pool Swap to FDUSD → EIP-3009 x402 Payment → 503 Control vs Protected side-by-side graph proof).
-4. **1:25–1:55 · Sub-50ms Tabs & Delivery Guard:** Back in `/lab`, run 5-call tab on `200 OK`, then `503 Honeytrap` and `Prompt Injection` — instant rollback, `0.0 USDT` lost, selective disclosure receipt.
-5. **1:55–2:30 · Developer Drop-In & Outro:** Show `/docs` 5-line `@unlinked/middleware` snippet + `@unlinked/mcp` config. Close with headline: *"Pay any x402 API on BNB Chain. Stay Unlinked — even on 503."*
+1. **0:00–0:25 · The Glass-Bank-Account Problem on BNB Chain:** Open `/` (`https://unlinked-eta.vercel.app`). Explain why everyday users, freelancers, treasuries, and soulbound **Binance Agentic Wallets (`name.ai` / ERC-8004)** cannot afford public `0x...` payment links or one-way-only private sends that break on refunds.
+2. **0:25–1:25 · Live Demo on `/pay` (Full Two-Way Loop):**
+   - Connect MetaMask (BSC Mainnet `56`) & click **Unlock Hinkal Enclave (0 gas)** to reveal Stealth Handle (`recipientInfo`).
+   - Tab **Request & Refund**: create a `0 bps` **Stealth Invoice** (show receiver `0x` address is hidden in `?req=...`).
+   - Tab **Send**: open/paste the Stealth Invoice, show the **Active Anti-Leak Guard** warning on `147.83` and clicking a round bucket (`10`), keep **Attach Encrypted Return Envelope** checked, and show post-payment **Return Envelope (`unlinked_ret_v1_...`)**.
+   - Tab **Request & Refund**: paste the Return Envelope into **1-Click Blind Refund (`0 bps`)** and download the **Selective Disclosure Receipt (JSON / CSV)**.
+3. **1:25–2:05 · Live BscScan & `/verify` Leak Checker:** Open `/verify` (and Tab 3 **Vault & Leak Check** on `/pay`). Verify `0 MainWallet edges` vs Control `DOXXED_LINK_FOUND`, walk through the **Honest Privacy Threat Model & Limits** table, and flash `/lab` (503 Honeytrap) + `/scanner` (1/50 BSC EIP-3009).
+4. **2:05–2:30 · Developer & Agentic Wallet Rail (`/docs`):** Show `attachPrivateSettlementMetadata` + `evaluatePrivateJobSettlement` (`bnbagent-sdk` ERC-8004/ERC-8183 → `0 bps` Blind Refund on prompt injection), 5-line `x402` middleware, and safe `@unlinked/mcp`. Close on the core line: *"Send, Receive & Refund Privately on BNB Chain — Without Exposing Either Wallet."*
