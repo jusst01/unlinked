@@ -4,7 +4,7 @@
   "network": "BNB Smart Chain Mainnet",
   "updatedAt": null,
   "note": "Scenario 1 is verified live via read-only BSC Mainnet RPC. Scenarios 2–6 await explicit operator funding & approval of 3 isolated EOAs before broadcasting real-money TXs.",
-  "estimatedCostNote": "Seed ~$12–$15 USDT + ~0.01 BNB across BuyerMain, NeutralRelayer, and VictimControl; ~95% returns to your wallets (net fees ~$0.50–$1.00).",
+  "estimatedCostNote": "Seed ~2.25 FDUSD + 0.0036 BNB (~$3.90 total) across BuyerMain, NeutralRelayer, and VictimControl; net fees ~$0.30–$0.50; ~90% reclaimable via pnpm sweep:back.",
   "honeytrapGraphCheck": null,
   "scenarios": [
     {

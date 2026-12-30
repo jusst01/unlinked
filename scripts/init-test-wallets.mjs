@@ -111,10 +111,10 @@ async function main() {
   console.log("Private keys are NEVER printed.\n");
 
   const specs = [
-    ["BuyerMain", buyerAddr, "~10 USDT + 0.005 BNB"],
-    ["NeutralRelayer", relayerAddr, "0.005 BNB ONLY (must stay isolated)"],
-    ["VictimControl", victimAddr, "1 FDUSD + 0.002 BNB (503 control)"],
-    ["MerchantReceiver", merchantAddr, "0 upfront (receives test payouts)"],
+    ["BuyerMain", buyerAddr, "2.00 FDUSD + 0.0015 BNB (~$2.70)"],
+    ["NeutralRelayer", relayerAddr, "0.0015 BNB ONLY (~$0.70, must stay isolated)"],
+    ["VictimControl", victimAddr, "0.25 FDUSD + 0.0006 BNB (~$0.52, 503 control)"],
+    ["MerchantReceiver", merchantAddr, "0 upfront (receives test payouts, 100% sweepable back)"],
   ];
 
   for (const [label, addr, target] of specs) {

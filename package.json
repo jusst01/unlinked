@@ -16,7 +16,8 @@
     "audit:bsc50": "node scripts/audit-bsc-50-eip3009.mjs",
     "verify:mainnet": "node scripts/verify-mainnet.mjs",
     "init:wallets": "node scripts/init-test-wallets.mjs",
-    "prove:mainnet": "node scripts/run-mainnet-proofs.mjs"
+    "prove:mainnet": "node scripts/run-mainnet-proofs.mjs",
+    "sweep:back": "node scripts/sweep-back.mjs"
   },
   "devDependencies": {
     "ethers": "^6.13.4",
