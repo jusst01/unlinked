@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ShieldAlert, ShieldCheck, Zap } from "lucide-react";
+import { WalletLiveTester } from "@/components/WalletLiveTester";
 
 interface HoneytrapResult {
   tokenTested: string;
@@ -153,6 +154,9 @@ export default function LabPage() {
           Sandbox runs use ephemeral random keys with zero real funds spent.
         </p>
       </div>
+
+      {/* Lab 0: Real Browser Wallet EIP-712 Tester */}
+      <WalletLiveTester />
 
       {/* Lab 1: Side-by-side 503 Honeytrap */}
       <section className="space-y-4 rounded-lg border border-border bg-surface p-6">

@@ -54,6 +54,15 @@ export function signHinkalRequest(
   return sig.r.slice(2) + sig.s.slice(2);
 }
 
+export function buildHinkalSessionMessage(
+  sessionId: string,
+  clientPublicKey: string,
+  useEIP712 = false
+): string {
+  const base = `Authorize Hinkal session\nSession ID: ${sessionId}\nPublic Key: ${clientPublicKey}`;
+  return useEIP712 ? base : `${base}\nThis signature can also be used to submit transactions.`;
+}
+
 export function generateHinkalSessionKeypair(): {
   clientPrivateKey: string;
   clientPublicKey: string;
@@ -65,6 +74,27 @@ export function generateHinkalSessionKeypair(): {
     clientPrivateKey: priv,
     clientPublicKey: key.compressedPublicKey.slice(2), // 66 hex chars (33-byte compressed)
   };
+}
+
+export async function openHinkalSessionWithWallet(
+  client: HinkalApiClient,
+  signer: { address: string; signMessage(msg: string): Promise<string> },
+  options?: { useEIP712?: boolean; expiresAt?: string }
+): Promise<HinkalSession> {
+  const { clientPrivateKey, clientPublicKey } = generateHinkalSessionKeypair();
+  const sessionId = crypto.randomUUID();
+  const useEIP712 = options?.useEIP712 ?? false;
+  const message = buildHinkalSessionMessage(sessionId, clientPublicKey, useEIP712);
+  const walletSignature = await signer.signMessage(message);
+  return client.createSession({
+    sessionId,
+    address: signer.address,
+    walletSignature,
+    clientPrivateKey,
+    clientPublicKey,
+    useEIP712,
+    expiresAt: options?.expiresAt,
+  });
 }
 
 function decodeJwtSegment<T = Record<string, unknown>>(seg: string): T | null {
@@ -225,19 +255,24 @@ export class HinkalApiClient {
   }
 
   async createSession(params: {
+    sessionId?: string;
+    nonce?: string;
     address: string;
-    chainId: number;
+    chainId?: number;
     walletSignature: string;
     clientPrivateKey: string;
     clientPublicKey: string;
     useEIP712?: boolean;
     expiresAt?: string;
   }): Promise<HinkalSession> {
+    const sessionId = params.sessionId ?? crypto.randomUUID();
+    const nonce = params.nonce ?? crypto.randomUUID();
     const body: Record<string, unknown> = {
-      address: params.address,
-      chainId: params.chainId,
       signature: params.walletSignature,
+      address: params.address,
+      sessionId,
       clientPublicKey: params.clientPublicKey,
+      nonce,
       useEIP712: params.useEIP712 ?? false,
       ...(params.expiresAt ? { expiresAt: params.expiresAt } : {}),
     };
@@ -248,14 +283,18 @@ export class HinkalApiClient {
       JSON.stringify(body),
       { unbound: true }
     );
-    const res = await this.postJson<{ sessionId: string }>("/create-session", body, sig);
+    const res = await this.postJson<{ sessionId?: string; expiresAt?: string }>(
+      "/create-session",
+      body,
+      sig
+    );
     return {
-      sessionId: res.sessionId,
+      sessionId: res.sessionId ?? sessionId,
       address: params.address,
       clientPrivateKey: params.clientPrivateKey,
       clientPublicKey: params.clientPublicKey,
       useEIP712: params.useEIP712 ?? false,
-      expiresAt: params.expiresAt,
+      expiresAt: res.expiresAt ?? params.expiresAt,
     };
   }
 

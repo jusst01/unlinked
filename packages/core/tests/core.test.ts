@@ -9,6 +9,7 @@ import {
   PriceCeilingExceededError,
   SessionTabClient,
   buildExactPaymentSignatureHeader,
+  buildHinkalSessionMessage,
   buildPaymentRequiredHeader,
   buildTransferWithAuthorization,
   buildXStamp,
@@ -196,6 +197,13 @@ describe("hinkal auth & WaaS X-Stamp & attestation", () => {
   it("generates valid secp256k1 compact signatures and Ed25519 X-Stamps", () => {
     const kp = generateHinkalSessionKeypair();
     expect(kp.clientPublicKey.length).toBe(66);
+    const normalMsg = buildHinkalSessionMessage("sess-123", kp.clientPublicKey, false);
+    expect(normalMsg).toContain("Authorize Hinkal session\nSession ID: sess-123\nPublic Key:");
+    expect(normalMsg).toContain("This signature can also be used to submit transactions.");
+    const eip712Msg = buildHinkalSessionMessage("sess-123", kp.clientPublicKey, true);
+    expect(eip712Msg).toBe(
+      `Authorize Hinkal session\nSession ID: sess-123\nPublic Key: ${kp.clientPublicKey}`
+    );
     const sig = signHinkalRequest(kp.clientPrivateKey, "POST", "/deposit-for-other", '{"x":1}');
     expect(sig.length).toBe(128);
 

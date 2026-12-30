@@ -16,6 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://unlinked-bnb.vercel.app"),
   title: "Unlinked — Private x402 API Payment & Zero-Doxx Recovery on BNB Chain",
   description:
     "Pay any x402 API on BNB Smart Chain Mainnet using any of Hinkal's 50 tokens. Pre-flight EIP-3009 guard, auto in-pool FDUSD swap, sub-50ms shielded tabs, and zero-doxx 503 recovery via deposit-for-other.",

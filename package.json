@@ -15,6 +15,7 @@
     "dev:web": "pnpm --filter @unlinked/web dev",
     "audit:bsc50": "node scripts/audit-bsc-50-eip3009.mjs",
     "verify:mainnet": "node scripts/verify-mainnet.mjs",
+    "init:wallets": "node scripts/init-test-wallets.mjs",
     "prove:mainnet": "node scripts/run-mainnet-proofs.mjs"
   },
   "devDependencies": {

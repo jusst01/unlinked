@@ -1,8 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import bsc50AuditBundled from "@/data/bsc-50-eip3009-audit.json";
+import mainnetProofsBundled from "@/data/mainnet-proofs.json";
+
+const BUNDLED_FALLBACK: Record<string, unknown> = {
+  "bsc-50-eip3009-audit.json": bsc50AuditBundled,
+  "mainnet-proofs.json": mainnetProofsBundled,
+};
 
 export function getRepoRoot(): string {
-  // When running inside packages/web or monorepo root
   const cwd = process.cwd();
   if (cwd.endsWith(path.join("packages", "web"))) {
     return path.resolve(cwd, "../..");
@@ -26,7 +32,7 @@ export async function readEvidenceJson<T = Record<string, unknown>>(
       // try next path
     }
   }
-  return null;
+  return (BUNDLED_FALLBACK[filename] as T | undefined) ?? null;
 }
 
 export const DEMO_MERCHANT_ADDRESS = "0x000000000000000000000000000000000000dEaD";
