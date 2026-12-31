@@ -123,7 +123,7 @@ export default function ScannerPage() {
           <button
             onClick={runLiveSim}
             disabled={simulating}
-            className="inline-flex items-center gap-2 rounded-md bg-ink px-3.5 py-2 text-[13px] font-medium text-surface disabled:opacity-60"
+            className="pressable inline-flex items-center gap-2 rounded-md bg-cobalt px-3.5 py-2 text-[13px] font-medium text-white hover:bg-cobaltHover disabled:opacity-60"
           >
             <Play className="h-3.5 w-3.5" />
             {simulating ? "Calling BSC RPC…" : "Run live eth_call proof"}
@@ -243,9 +243,9 @@ export default function ScannerPage() {
             <button
               key={f.id}
               onClick={() => setFilter(f.id as typeof filter)}
-              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`pressable rounded-md px-3 py-1.5 text-[13px] font-medium ${
                 filter === f.id
-                  ? "bg-ink text-surface"
+                  ? "bg-cobalt text-white"
                   : "border border-border bg-surface text-muted hover:text-ink"
               }`}
             >

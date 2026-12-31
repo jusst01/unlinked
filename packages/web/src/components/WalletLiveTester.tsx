@@ -331,7 +331,7 @@ export function WalletLiveTester() {
             <button
               onClick={runLiveEip712Test}
               disabled={running}
-              className="rounded-md bg-emeraldPass px-4 py-2 text-[13px] font-medium text-white disabled:opacity-60"
+              className="pressable rounded-md bg-emeraldSolid px-4 py-2 text-[13px] font-medium text-white hover:opacity-95 disabled:opacity-60"
             >
               {running ? "Waiting for signature…" : "Sign & Pay x402 Feed (0 gas)"}
             </button>
@@ -367,7 +367,7 @@ export function WalletLiveTester() {
       )}
 
       {rawResponse && (
-        <pre className="max-h-64 overflow-auto rounded-md border border-navyBorder bg-navy p-4 font-mono text-[12px] text-slate-200">
+        <pre className="max-h-64 overflow-auto rounded-md border border-codeBorder bg-codeBg p-4 font-mono text-[12px] text-slate-200">
           {rawResponse}
         </pre>
       )}

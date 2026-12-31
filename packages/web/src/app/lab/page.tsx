@@ -186,7 +186,7 @@ export default function LabPage() {
             <button
               onClick={runHoneytrap}
               disabled={honeyLoading}
-              className="rounded-md bg-ink px-4 py-2 text-[13px] font-medium text-surface disabled:opacity-60"
+              className="pressable rounded-md bg-cobalt px-4 py-2 text-[13px] font-medium text-white hover:bg-cobaltHover disabled:opacity-60"
             >
               {honeyLoading ? "Simulating…" : "Trigger 503 honeytrap"}
             </button>
@@ -201,7 +201,7 @@ export default function LabPage() {
                   <ShieldAlert className="h-4 w-4" />
                   Vanilla @hinkal/mcp@0.0.8
                 </span>
-                <span className="rounded bg-vermilion px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                <span className="rounded bg-vermilionSolid px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
                   {honeytrap.vanilla.graphReport.verdict}
                 </span>
               </div>
@@ -212,7 +212,7 @@ export default function LabPage() {
                 <div>Key file: <span className="text-vermilion">{honeytrap.vanilla.plaintextKeyWritten}</span></div>
                 <div>MainWallet edges: <strong className="text-vermilion">{honeytrap.vanilla.graphReport.mainWalletAppearances}</strong></div>
                 {honeytrap.vanilla.usdtTrapWarning && (
-                  <div className="mt-2 rounded border border-vermilion/30 bg-white p-2 font-sans text-[12px] text-vermilion">
+                  <div className="mt-2 rounded border border-vermilion/30 bg-surface p-2 font-sans text-[12px] text-vermilion">
                     {honeytrap.vanilla.usdtTrapWarning}
                   </div>
                 )}
@@ -225,7 +225,7 @@ export default function LabPage() {
                   <ShieldCheck className="h-4 w-4" />
                   Unlinked Zero-Doxx Recovery
                 </span>
-                <span className="rounded bg-emeraldPass px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                <span className="rounded bg-emeraldSolid px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
                   {honeytrap.protected.graphReport.verdict}
                 </span>
               </div>
@@ -273,7 +273,7 @@ export default function LabPage() {
             <button
               onClick={runTabFlow}
               disabled={tabLoading}
-              className="inline-flex items-center gap-1.5 rounded-md bg-ink px-4 py-2 text-[13px] font-medium text-surface disabled:opacity-60"
+              className="pressable inline-flex items-center gap-1.5 rounded-md bg-cobalt px-4 py-2 text-[13px] font-medium text-white hover:bg-cobaltHover disabled:opacity-60"
             >
               <Zap className="h-3.5 w-3.5" />
               {tabLoading ? "Running…" : "Run 5-call tab"}
@@ -366,7 +366,7 @@ export default function LabPage() {
           </div>
         </div>
         {x402Probe && (
-          <pre className="max-h-72 overflow-auto rounded-md border border-navyBorder bg-navy p-4 font-mono text-[12px] text-slate-200">
+          <pre className="max-h-72 overflow-auto rounded-md border border-codeBorder bg-codeBg p-4 font-mono text-[12px] text-slate-200">
             {`HTTP ${x402Probe.status}\n` + JSON.stringify(x402Probe.body, null, 2)}
           </pre>
         )}

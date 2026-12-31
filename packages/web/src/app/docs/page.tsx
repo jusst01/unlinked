@@ -29,7 +29,7 @@ export default function DocsPage() {
           <code className="font-mono text-[12px]">POST /deposit-for-other</code>), and verify
           tamper-evident Return Envelopes before issuing Blind Refunds.
         </p>
-        <pre className="overflow-x-auto rounded-lg border border-navyBorder bg-navy p-4 font-mono text-[12px] leading-relaxed text-slate-200">
+        <pre className="overflow-x-auto rounded-lg border border-codeBorder bg-codeBg p-4 font-mono text-[12px] leading-relaxed text-slate-200">
 {`import {
   encodeStealthLink,
   createReturnEnvelope,
@@ -75,7 +75,7 @@ const check = env && verifyReturnEnvelopeBinding(env, { refundAmount: "10" });`}
           <strong>cannot rotate wallets</strong> to stay private. One public payment or refund links
           their entire treasury and counterparty graph forever on BscScan.
         </div>
-        <pre className="overflow-x-auto rounded-lg border border-navyBorder bg-navy p-4 font-mono text-[12px] leading-relaxed text-slate-200">
+        <pre className="overflow-x-auto rounded-lg border border-codeBorder bg-codeBg p-4 font-mono text-[12px] leading-relaxed text-slate-200">
 {`import {
   attachPrivateSettlementMetadata,
   evaluatePrivateJobSettlement,
@@ -105,7 +105,7 @@ const decision = evaluatePrivateJobSettlement({ deliverableBody, httpStatus, spe
           <code className="font-mono text-[12px]">USDT</code>/<code className="font-mono text-[12px]">USDC</code>/
           <code className="font-mono text-[12px]">BNB</code>.
         </p>
-        <pre className="overflow-x-auto rounded-lg border border-navyBorder bg-navy p-4 font-mono text-[12px] leading-relaxed text-slate-200">
+        <pre className="overflow-x-auto rounded-lg border border-codeBorder bg-codeBg p-4 font-mono text-[12px] leading-relaxed text-slate-200">
 {`// Next.js App Router
 import { createNextPaywall } from "@unlinked/middleware";
 export const GET = createNextPaywall(

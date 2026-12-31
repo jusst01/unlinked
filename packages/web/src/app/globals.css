@@ -3,20 +3,70 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --paper: 244 247 251; /* #F4F7FB Optical Glacier */
+  --surface: 255 255 255; /* #FFFFFF */
+  --subtle: 235 241 250; /* #EBF1FA */
+  --border: 215 225 239; /* #D7E1EF */
+  --ink: 11 19 36; /* #0B1324 */
+  --muted: 78 93 120; /* #4E5D78 */
+  --cobalt: 37 87 214; /* #2557D6 */
+  --cobalt-hover: 29 70 184; /* #1D46B8 */
+  --emerald-pass: 13 148 136; /* #0D9488 */
+  --emerald-solid: 13 148 136; /* #0D9488 */
+  --vermilion: 220 38 38; /* #DC2626 */
+  --vermilion-solid: 220 38 38; /* #DC2626 */
+  --amber-bnb: 180 83 9; /* #B45309 */
+  --code-bg: 7 17 38; /* #071126 */
+  --code-border: 29 49 88; /* #1D3158 */
+
+  --grid-line: rgba(15, 23, 42, 0.055);
+  --grid-line-subtle: rgba(15, 23, 42, 0.04);
+  --grid-glow: rgba(37, 87, 214, 0.11);
+  --shadow-panel: 0 1px 2px rgba(11, 19, 36, 0.05), 0 12px 32px -18px rgba(11, 19, 36, 0.14);
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --paper: 7 17 38; /* #071126 Midnight Marine */
+  --surface: 14 28 56; /* #0E1C38 */
+  --subtle: 20 38 74; /* #14264A */
+  --border: 31 54 96; /* #1F3660 */
+  --ink: 241 245 249; /* #F1F5F9 */
+  --muted: 148 163 184; /* #94A3B8 */
+  --cobalt: 59 130 246; /* #3B82F6 */
+  --cobalt-hover: 37 99 235; /* #2563EB */
+  --emerald-pass: 45 212 191; /* #2DD4BF */
+  --emerald-solid: 13 148 136; /* #0D9488 */
+  --vermilion: 248 113 113; /* #F87171 */
+  --vermilion-solid: 220 38 38; /* #DC2626 */
+  --amber-bnb: 251 191 36; /* #FBBF24 */
+  --code-bg: 4 11 26; /* #040B1A */
+  --code-border: 31 54 96; /* #1F3660 */
+
+  --grid-line: rgba(148, 163, 184, 0.075);
+  --grid-line-subtle: rgba(148, 163, 184, 0.055);
+  --grid-glow: rgba(37, 87, 214, 0.24);
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.35), 0 18px 40px -22px rgba(0, 0, 0, 0.7);
 }
 
 @layer base {
   html,
   body {
-    background-color: #f4f7fb;
-    color: #0b1324;
+    background-color: rgb(var(--paper));
+    color: rgb(var(--ink));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
   }
 
   * {
-    border-color: #dce4f0;
+    border-color: rgb(var(--border));
   }
 }
 
@@ -24,17 +74,33 @@
   font-variant-numeric: tabular-nums;
 }
 
-.clearinghouse-grid {
+/* All-layer architectural clearinghouse grid */
+.grid-hero {
   background-image:
-    radial-gradient(60rem 28rem at 50% -6rem, rgba(37, 87, 214, 0.22), transparent 70%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    radial-gradient(60rem 28rem at 50% -6rem, var(--grid-glow), transparent 70%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 100% 100%, 48px 48px, 48px 48px;
 }
 
+.grid-layer {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.grid-layer-subtle {
+  background-image:
+    linear-gradient(to right, var(--grid-line-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-subtle) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Press feedback */
 .pressable {
   transition:
-    transform 160ms var(--ease-out),
+    transform 140ms var(--ease-out),
     background-color 160ms ease,
     border-color 160ms ease,
     color 160ms ease,
@@ -45,10 +111,26 @@
   transform: scale(0.98);
 }
 
+/* Hover lift gated to fine-pointer devices */
+.hover-card {
+  transition:
+    transform 200ms var(--ease-out),
+    border-color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-card:hover {
+    transform: translateY(-2px);
+    border-color: rgb(var(--cobalt) / 0.45);
+  }
+}
+
+/* Tab & panel switch entrance */
 @keyframes panelFadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -60,11 +142,86 @@
   animation: panelFadeIn 220ms var(--ease-out) both;
 }
 
+/* Routing diagram animated dashes */
+@keyframes dashFlow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.flow-dash {
+  animation: dashFlow 1.8s linear infinite;
+}
+
+.flow-dash-reverse {
+  animation: dashFlow 2.2s linear infinite reverse;
+}
+
+/* Live attestation indicator ring */
+@keyframes statusPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.status-pulse {
+  animation: statusPulse 2.4s var(--ease-out) infinite;
+}
+
+/* Subtle breathing highlight on Hinkal Core enclave node */
+@keyframes enclaveGlow {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+.enclave-glow {
+  animation: enclaveGlow 3.6s ease-in-out infinite alternate;
+}
+
+/* Scroll reveal */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 380ms var(--ease-out),
+    transform 380ms var(--ease-out);
+}
+
+.reveal-item[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .flow-dash,
+  .flow-dash-reverse,
+  .status-pulse,
+  .enclave-glow {
+    animation: none !important;
+  }
+
+  .reveal-item {
+    transform: none !important;
+    transition: opacity 220ms ease !important;
+  }
+
+  .panel-enter {
+    animation: none !important;
+  }
+
+  .hover-card:hover {
+    transform: none !important;
   }
 }

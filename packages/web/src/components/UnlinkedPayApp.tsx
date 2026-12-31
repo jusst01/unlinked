@@ -780,7 +780,7 @@ export function UnlinkedPayApp() {
       {/* Live Public & Shielded Balance Strip */}
       {walletAddr && (
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-border bg-surface p-4">
+          <div className="hover-card rounded-lg border border-border bg-surface p-4 shadow-panel">
             <div className="flex items-center justify-between font-mono text-[11px] text-muted">
               <span>PUBLIC WALLET (BSC 56)</span>
               <span>
@@ -799,7 +799,7 @@ export function UnlinkedPayApp() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-emeraldPass/30 bg-emeraldPass/5 p-4">
+          <div className="hover-card rounded-lg border border-emeraldPass/30 bg-emeraldPass/5 p-4 shadow-panel">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-emeraldPass">
               <span>HINKAL SHIELDED &amp; STEALTH HANDLE</span>
               {recipientInfo ? (
@@ -863,7 +863,7 @@ export function UnlinkedPayApp() {
             onClick={() => setActiveTab(t.key)}
             className={`pressable rounded-md px-4 py-2 text-[13px] font-medium ${
               activeTab === t.key
-                ? "bg-navy text-white shadow-sm"
+                ? "bg-cobalt text-white shadow-sm"
                 : "text-muted hover:bg-surface/70 hover:text-ink"
             }`}
           >
@@ -890,7 +890,7 @@ export function UnlinkedPayApp() {
                 <button
                   onClick={() => setSendMode("split")}
                   className={`pressable rounded px-3 py-1.5 text-[12px] font-medium ${
-                    sendMode === "split" ? "bg-navy text-white" : "text-muted hover:text-ink"
+                    sendMode === "split" ? "bg-cobalt text-white" : "text-muted hover:text-ink"
                   }`}
                 >
                   Address / Multi-Split
@@ -1184,52 +1184,52 @@ export function UnlinkedPayApp() {
                 </div>
               </div>
             ) : (
-              <div className="space-y-4 rounded-xl border border-navyBorder bg-navy p-5 text-slate-100 shadow-panelDark">
-                <div className="flex items-center justify-between border-b border-navyBorder pb-3">
-                  <h3 className="text-[14px] font-semibold text-white">
+              <div className="hover-card space-y-4 rounded-xl border border-border border-t-4 border-t-cobalt bg-surface p-5 text-ink shadow-panel">
+                <div className="flex items-center justify-between border-b border-border pb-3">
+                  <h3 className="text-[14px] font-semibold text-ink">
                     Live Clearinghouse Summary
                   </h3>
-                  <span className="rounded bg-cobalt/20 px-2 py-0.5 font-mono text-[10px] font-medium text-blue-200">
+                  <span className="rounded bg-cobalt/15 px-2 py-0.5 font-mono text-[10px] font-medium text-cobalt">
                     {sendMode === "stealth" ? "deposit-for-other" : "private-send"}
                   </span>
                 </div>
 
                 <dl className="space-y-2.5 font-mono text-[12px]">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">Active route</dt>
-                    <dd className="text-right text-slate-100">
+                    <dt className="text-muted">Active route</dt>
+                    <dd className="text-right text-ink">
                       {sendMode === "stealth"
                         ? "Public → Private (Stealth)"
                         : "Public → Public (Private)"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">Hinkal protocol fee</dt>
-                    <dd className="font-semibold text-teal-300">
+                    <dt className="text-muted">Hinkal protocol fee</dt>
+                    <dd className="font-semibold text-emeraldPass">
                       {sendMode === "stealth" ? "0 bps" : "~25 bps relayer"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">Asset &amp; amount</dt>
-                    <dd className="tabular-nums text-white">
+                    <dt className="text-muted">Asset &amp; amount</dt>
+                    <dd className="tabular-nums text-ink">
                       {effectiveSendAmountNum > 0 ? effectiveSendAmountNum : "0"} {sendToken}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">Return Envelope</dt>
-                    <dd className={attachEnvelope && session ? "text-teal-300" : "text-slate-400"}>
+                    <dt className="text-muted">Return Envelope</dt>
+                    <dd className={attachEnvelope && session ? "text-emeraldPass" : "text-muted"}>
                       {attachEnvelope && session ? "Attached (0 bps refund)" : "Optional"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-slate-400">Leak risk</dt>
+                    <dt className="text-muted">Leak risk</dt>
                     <dd
                       className={
                         leakRisk.score === "HIGH_RISK"
-                          ? "text-red-400"
+                          ? "text-vermilion"
                           : leakRisk.score === "MEDIUM_RISK"
-                            ? "text-amber-300"
-                            : "text-teal-300"
+                            ? "text-amberBnb"
+                            : "text-emeraldPass"
                       }
                     >
                       {leakRisk.score.replace("_", " ")}
@@ -1237,27 +1237,27 @@ export function UnlinkedPayApp() {
                   </div>
                 </dl>
 
-                <div className="space-y-2 border-t border-navyBorder pt-3 text-[12px]">
-                  <div className="font-medium text-slate-200">Pre-flight checklist</div>
-                  <div className="flex items-center gap-2 text-slate-300">
+                <div className="space-y-2 border-t border-border pt-3 text-[12px]">
+                  <div className="font-medium text-ink">Pre-flight checklist</div>
+                  <div className="flex items-center gap-2 text-muted">
                     <CheckCircle2
-                      className={`h-3.5 w-3.5 shrink-0 ${walletAddr ? "text-teal-300" : "text-slate-600"}`}
+                      className={`h-3.5 w-3.5 shrink-0 ${walletAddr ? "text-emeraldPass" : "text-border"}`}
                     />
                     <span>BSC Mainnet wallet connected</span>
                   </div>
-                  <div className="flex items-center gap-2 text-slate-300">
+                  <div className="flex items-center gap-2 text-muted">
                     <CheckCircle2
-                      className={`h-3.5 w-3.5 shrink-0 ${session ? "text-teal-300" : "text-slate-600"}`}
+                      className={`h-3.5 w-3.5 shrink-0 ${session ? "text-emeraldPass" : "text-border"}`}
                     />
                     <span>Hinkal Enclave unlocked (0 gas)</span>
                   </div>
-                  <div className="flex items-center gap-2 text-slate-300">
+                  <div className="flex items-center gap-2 text-muted">
                     <CheckCircle2
                       className={`h-3.5 w-3.5 shrink-0 ${
                         (sendMode === "stealth" && stealthInput.trim().length >= 16) ||
                         (sendMode === "split" && splitRows.some((r) => r.address.trim()))
-                          ? "text-teal-300"
-                          : "text-slate-600"
+                          ? "text-emeraldPass"
+                          : "text-border"
                       }`}
                     />
                     <span>
@@ -1461,7 +1461,7 @@ export function UnlinkedPayApp() {
             <button
               onClick={handleExecuteBlindRefund}
               disabled={busy || !session || !parsedRefundEnvelope || !refundValidation?.valid}
-              className="pressable w-full rounded-lg bg-emeraldPass px-4 py-2.5 text-[13px] font-semibold text-white hover:opacity-95 disabled:opacity-40"
+              className="pressable w-full rounded-lg bg-emeraldSolid px-4 py-2.5 text-[13px] font-semibold text-white hover:opacity-95 disabled:opacity-40"
             >
               Execute Blind Refund (0 bps)
             </button>
@@ -1538,7 +1538,7 @@ export function UnlinkedPayApp() {
               <button
                 onClick={handleVaultWithdraw}
                 disabled={busy || !session}
-                className="w-full rounded-md border border-border bg-paper px-4 py-2.5 text-[13px] font-medium text-ink hover:bg-subtle disabled:opacity-40"
+                className="pressable w-full rounded-lg border border-border bg-paper px-4 py-2.5 text-[13px] font-medium text-ink hover:bg-subtle disabled:opacity-40"
               >
                 Unshield / Withdraw Privately
               </button>
@@ -1602,7 +1602,7 @@ export function UnlinkedPayApp() {
             <button
               onClick={handleRunLeakCheck}
               disabled={busy || !leakTxHash.trim() || !leakMainWallet.trim()}
-              className="pressable w-full rounded-lg bg-navy px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-navySurface disabled:opacity-40"
+              className="pressable w-full rounded-lg bg-cobalt px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-cobaltHover disabled:opacity-40"
             >
               Inspect On-Chain Links
             </button>

@@ -98,7 +98,7 @@ export function ProblemXRayStage() {
               onClick={() => setSelectedId(p.id)}
               className={`pressable rounded-md px-4 py-2 text-[13px] font-medium ${
                 active
-                  ? "bg-navy text-white shadow-sm"
+                  ? "bg-cobalt text-white shadow-sm"
                   : "text-muted hover:bg-surface/70 hover:text-ink"
               }`}
             >
@@ -117,7 +117,7 @@ export function ProblemXRayStage() {
 
         <div className="grid gap-5 md:grid-cols-2">
           {/* Exposed Public Graph */}
-          <div className="flex flex-col justify-between rounded-xl border border-vermilion/30 bg-surface p-5 shadow-panel">
+          <div className="hover-card flex flex-col justify-between rounded-xl border border-vermilion/30 bg-surface p-5 shadow-panel">
             <div>
               <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
                 <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-vermilion">
@@ -152,7 +152,7 @@ export function ProblemXRayStage() {
           </div>
 
           {/* Unlinked Shielded Graph */}
-          <div className="flex flex-col justify-between rounded-xl border border-emeraldPass/35 bg-surface p-5 shadow-panel">
+          <div className="hover-card flex flex-col justify-between rounded-xl border border-emeraldPass/35 bg-surface p-5 shadow-panel">
             <div>
               <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
                 <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-emeraldPass">

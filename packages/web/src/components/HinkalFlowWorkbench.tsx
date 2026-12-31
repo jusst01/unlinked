@@ -149,11 +149,11 @@ export function HinkalFlowWorkbench() {
   const flow = FLOWS.find((f) => f.id === selectedId) ?? FLOWS[0]!;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-navyBorder bg-navySurface text-slate-100 shadow-panelDark">
+    <div className="overflow-hidden rounded-xl border border-border bg-surface/95 text-ink shadow-panel backdrop-blur-sm">
       {/* Connected Segmented Selector */}
-      <div className="border-b border-navyBorder bg-[#09152E] p-3">
+      <div className="border-b border-border bg-paper/80 grid-layer-subtle p-3">
         <div
-          className="grid grid-cols-2 gap-1.5 rounded-lg border border-navyBorder bg-navy p-1 sm:grid-cols-4"
+          className="grid grid-cols-2 gap-1.5 rounded-lg border border-border bg-subtle p-1 sm:grid-cols-4"
           role="tablist"
           aria-label="Hinkal transaction patterns"
         >
@@ -167,8 +167,8 @@ export function HinkalFlowWorkbench() {
                 onClick={() => setSelectedId(item.id)}
                 className={`pressable rounded-md px-3 py-2 text-center text-[12px] font-medium sm:text-[13px] ${
                   active
-                    ? "bg-cobalt text-white"
-                    : "text-slate-300 hover:bg-navySurface hover:text-white"
+                    ? "bg-cobalt text-white shadow-sm"
+                    : "text-muted hover:bg-surface hover:text-ink"
                 }`}
               >
                 {item.tabLabel}
@@ -179,20 +179,17 @@ export function HinkalFlowWorkbench() {
       </div>
 
       {/* Header row for active flow */}
-      <div
-        key={flow.id}
-        className="panel-enter space-y-6 p-5 sm:p-7"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navyBorder/80 pb-4">
+      <div key={flow.id} className="panel-enter space-y-6 p-5 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <div>
-            <h2 className="text-lg font-semibold text-white sm:text-xl">{flow.title}</h2>
-            <p className="mt-0.5 font-mono text-[12px] text-slate-400">{flow.endpoint}</p>
+            <h2 className="text-lg font-semibold text-ink sm:text-xl">{flow.title}</h2>
+            <p className="mt-0.5 font-mono text-[12px] text-muted">{flow.endpoint}</p>
           </div>
           <span
             className={`rounded-md border px-2.5 py-1 font-mono text-[12px] font-medium tabular-nums ${
               flow.feeHighlight
-                ? "border-emeraldPass/40 bg-emeraldPass/10 text-teal-300"
-                : "border-navyBorder bg-navy text-slate-200"
+                ? "border-emeraldPass/35 bg-emeraldPass/10 text-emeraldPass"
+                : "border-border bg-subtle text-ink"
             }`}
           >
             {flow.feeLabel}
@@ -200,24 +197,24 @@ export function HinkalFlowWorkbench() {
         </div>
 
         {/* Interactive 3-Node Routing Diagram */}
-        <div className="relative rounded-lg border border-navyBorder bg-navy p-4 sm:p-6">
+        <div className="relative rounded-lg border border-border bg-paper grid-layer p-4 sm:p-6">
           <div className="grid items-center gap-4 md:grid-cols-[1fr_auto_1.15fr_auto_1fr]">
             {/* Node 1: Sender */}
-            <div className="rounded-lg border border-navyBorder bg-navySurface p-4">
+            <div className="hover-card rounded-lg border border-border bg-surface p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-slate-400">Source</span>
+                <span className="text-[11px] font-medium text-muted">Source</span>
                 <span
                   className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                     flow.senderBadge === "Shielded"
-                      ? "bg-emeraldPass/15 text-teal-300"
-                      : "bg-slate-700/60 text-slate-200"
+                      ? "bg-emeraldPass/15 text-emeraldPass"
+                      : "bg-subtle text-muted"
                   }`}
                 >
                   {flow.senderBadge}
                 </span>
               </div>
-              <div className="mt-2 text-[14px] font-semibold text-white">{flow.senderTitle}</div>
-              <div className="mt-0.5 font-mono text-[11px] text-slate-400">{flow.senderMeta}</div>
+              <div className="mt-2 text-[14px] font-semibold text-ink">{flow.senderTitle}</div>
+              <div className="mt-0.5 font-mono text-[11px] text-muted">{flow.senderMeta}</div>
             </div>
 
             {/* Connector 1 */}
@@ -228,30 +225,43 @@ export function HinkalFlowWorkbench() {
                   y1="8"
                   x2="34"
                   y2="8"
-                  stroke="#2557D6"
+                  stroke="rgb(var(--cobalt))"
                   strokeWidth="2"
                   strokeDasharray="4 3"
+                  className="flow-dash"
                 />
-                <path d="M32 3L40 8L32 13" stroke="#60A5FA" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M32 3L40 8L32 13"
+                  stroke="rgb(var(--cobalt))"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             <div className="flex justify-center md:hidden">
-              <ArrowRight className="h-4 w-4 rotate-90 text-blue-400" />
+              <ArrowRight className="h-4 w-4 rotate-90 text-cobalt" />
             </div>
 
             {/* Node 2: Hinkal Enclave */}
-            <div className="rounded-lg border border-cobalt/60 bg-[#10234A] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-300">
-                  <Lock className="h-3 w-3" />
-                  Privacy boundary
-                </span>
-                <span className="rounded bg-emeraldPass/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-teal-300">
-                  Verified
-                </span>
+            <div className="hover-card relative rounded-lg border border-cobalt/50 bg-cobalt/10 p-4">
+              <span
+                className="enclave-glow pointer-events-none absolute -inset-px rounded-lg border border-cobalt/60"
+                aria-hidden="true"
+              />
+              <div className="relative">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-cobalt">
+                    <Lock className="h-3 w-3" />
+                    Privacy boundary
+                  </span>
+                  <span className="rounded bg-emeraldPass/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emeraldPass">
+                    Verified
+                  </span>
+                </div>
+                <div className="mt-2 text-[14px] font-semibold text-ink">{flow.middleTitle}</div>
+                <div className="mt-0.5 font-mono text-[11px] text-muted">{flow.middleMeta}</div>
               </div>
-              <div className="mt-2 text-[14px] font-semibold text-white">{flow.middleTitle}</div>
-              <div className="mt-0.5 font-mono text-[11px] text-blue-200/80">{flow.middleMeta}</div>
             </div>
 
             {/* Connector 2 */}
@@ -262,33 +272,40 @@ export function HinkalFlowWorkbench() {
                   y1="8"
                   x2="34"
                   y2="8"
-                  stroke="#0D9488"
+                  stroke="rgb(var(--emerald-pass))"
                   strokeWidth="2"
                   strokeDasharray="4 3"
+                  className="flow-dash"
                 />
-                <path d="M32 3L40 8L32 13" stroke="#2DD4BF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M32 3L40 8L32 13"
+                  stroke="rgb(var(--emerald-pass))"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             <div className="flex justify-center md:hidden">
-              <ArrowRight className="h-4 w-4 rotate-90 text-teal-400" />
+              <ArrowRight className="h-4 w-4 rotate-90 text-emeraldPass" />
             </div>
 
             {/* Node 3: Recipient */}
-            <div className="rounded-lg border border-navyBorder bg-navySurface p-4">
+            <div className="hover-card rounded-lg border border-border bg-surface p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-slate-400">Destination</span>
+                <span className="text-[11px] font-medium text-muted">Destination</span>
                 <span
                   className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                     flow.recipientBadge === "Shielded"
-                      ? "bg-emeraldPass/15 text-teal-300"
-                      : "bg-slate-700/60 text-slate-200"
+                      ? "bg-emeraldPass/15 text-emeraldPass"
+                      : "bg-subtle text-muted"
                   }`}
                 >
                   {flow.recipientBadge}
                 </span>
               </div>
-              <div className="mt-2 text-[14px] font-semibold text-white">{flow.recipientTitle}</div>
-              <div className="mt-0.5 font-mono text-[11px] text-slate-400">{flow.recipientMeta}</div>
+              <div className="mt-2 text-[14px] font-semibold text-ink">{flow.recipientTitle}</div>
+              <div className="mt-0.5 font-mono text-[11px] text-muted">{flow.recipientMeta}</div>
             </div>
           </div>
 
@@ -304,13 +321,20 @@ export function HinkalFlowWorkbench() {
               >
                 <path
                   d="M 560 4 C 560 22, 80 22, 80 4"
-                  stroke="#0D9488"
+                  stroke="rgb(var(--emerald-pass))"
                   strokeWidth="1.75"
                   strokeDasharray="6 5"
+                  className="flow-dash-reverse"
                 />
-                <path d="M74 10L80 3L86 10" stroke="#2DD4BF" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M74 10L80 3L86 10"
+                  stroke="rgb(var(--emerald-pass))"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-teal-300">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emeraldPass">
                 <RotateCcw className="h-3 w-3" />
                 {flow.refundLabel} · 0 MainWallet edges
               </span>
@@ -320,30 +344,30 @@ export function HinkalFlowWorkbench() {
 
         {/* Two Readout Panes */}
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-navyBorder bg-navy/80 p-4">
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-slate-200">
-              <Eye className="h-4 w-4 text-blue-400" />
+          <div className="rounded-lg border border-border bg-surface/90 p-4">
+            <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+              <Eye className="h-4 w-4 text-cobalt" />
               What BscScan sees (public ledger)
             </div>
-            <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-slate-300">
+            <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-muted">
               {flow.publicView.map((line) => (
                 <li key={line} className="flex items-start gap-2">
-                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-blue-400" />
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-cobalt" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-lg border border-emeraldPass/30 bg-[#091F2C] p-4">
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-teal-200">
-              <EyeOff className="h-4 w-4 text-teal-300" />
+          <div className="rounded-lg border border-emeraldPass/35 bg-emeraldPass/5 p-4">
+            <div className="flex items-center gap-2 text-[13px] font-semibold text-emeraldPass">
+              <EyeOff className="h-4 w-4 text-emeraldPass" />
               What happens privately (Hinkal API)
             </div>
-            <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-slate-200">
+            <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-ink">
               {flow.privateView.map((line) => (
                 <li key={line} className="flex items-start gap-2">
-                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-300" />
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emeraldPass" />
                   <span>{line}</span>
                 </li>
               ))}
@@ -352,9 +376,9 @@ export function HinkalFlowWorkbench() {
         </div>
 
         {/* Practical Use Case Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-navyBorder bg-[#09152E] px-4 py-3 text-[13px]">
-          <span className="text-slate-400">
-            <strong className="font-medium text-white">Real-world use case:</strong> {flow.useCase}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-subtle/70 px-4 py-3 text-[13px]">
+          <span className="text-muted">
+            <strong className="font-medium text-ink">Real-world use case:</strong> {flow.useCase}
           </span>
         </div>
       </div>

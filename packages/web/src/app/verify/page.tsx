@@ -104,7 +104,7 @@ export default async function VerifyPage() {
             <div className="mt-1 text-lg font-semibold tabular-nums text-emeraldPass">0 bps</div>
           </div>
         </div>
-        <div className="mt-4 rounded-md border border-navyBorder bg-navy p-4 font-mono text-[12px] text-slate-200">
+        <div className="mt-4 rounded-md border border-codeBorder bg-codeBg p-4 font-mono text-[12px] text-slate-200">
           pnpm verify:mainnet &amp;&amp; pnpm prove:mainnet -- --dry-run
         </div>
       </section>
@@ -113,7 +113,7 @@ export default async function VerifyPage() {
       <section className="grid gap-5 md:grid-cols-2">
         <Link
           href="/lab"
-          className="group rounded-lg border border-border bg-surface p-6 transition-colors hover:border-ink"
+          className="hover-card group rounded-lg border border-border bg-surface p-6 shadow-panel"
         >
           <div className="flex items-center justify-between">
             <FlaskConical className="h-5 w-5 text-vermilion" />
@@ -136,7 +136,7 @@ export default async function VerifyPage() {
 
         <Link
           href="/scanner"
-          className="group rounded-lg border border-border bg-surface p-6 transition-colors hover:border-ink"
+          className="hover-card group rounded-lg border border-border bg-surface p-6 shadow-panel"
         >
           <div className="flex items-center justify-between">
             <Radar className="h-5 w-5 text-emeraldPass" />
